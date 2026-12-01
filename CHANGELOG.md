@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.0.1](https://github.com/tmux-revamped/tmux-time-revamped/compare/v4.0.0...v4.0.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* meet the family's lint and test rules ([629c1ea](https://github.com/tmux-revamped/tmux-time-revamped/commit/629c1ead9d6b67bf571fcaf295622221fcc029a6))
+
 # [4.0.0](https://github.com/tmux-revamped/tmux-time-revamped/compare/v3.0.0...v4.0.0) (2026-11-19)
 
 
