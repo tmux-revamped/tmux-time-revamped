@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
@@ -22,23 +21,24 @@ fixed_clock() {
   local stamp=1792161000 probe
   probe=$(/bin/date -d @0 +%s 2>/dev/null) || probe=""
   if [[ "${probe}" == 0 ]]; then
-    stand_in date 'case "${1:-}" in
--d | -r) exec /bin/date "$@" ;;
-*) exec /bin/date -d @'"${stamp}"' "$@" ;;
+    stand_in date "case \"\${1:-}\" in
+-d | -r) exec /bin/date \"\$@\" ;;
+*) exec /bin/date -d @${stamp}"' "$@" ;;
 esac'
   else
-    stand_in date 'case "${1:-}" in
--d | -r) exec /bin/date "$@" ;;
-*) exec /bin/date -r '"${stamp}"' "$@" ;;
+    stand_in date "case \"\${1:-}\" in
+-d | -r) exec /bin/date \"\$@\" ;;
+*) exec /bin/date -r ${stamp}"' "$@" ;;
 esac'
   fi
 }
 
 transcript() {
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
   local flow="$1"
   shift
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/time-revamped" "$@"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/time-revamped" "$@"
   TRANSCRIPT="$(printf '$ time-revamped%s\n%s\nexit %s\n' "${*:+ $*}" "${output}" "${status}" | steady)"
   local system
   system="$(/usr/bin/uname -s)"
@@ -55,7 +55,7 @@ transcript() {
 steady() {
   sed -E \
     -e 's#/[^ ,]+#<path>#g' \
-    -e 's/(gnu|bsd|uutils|busybox|mawk)( [0-9][0-9.]*)?$/<flavor>/' \
+    -e 's/, (gnu|bsd|uutils|busybox|mawk|unknown)( [0-9][0-9.]*)?$/, <flavor>/' \
     -e 's/^time-revamped [0-9]+\.[0-9]+\.[0-9]+$/time-revamped <version>/'
 }
 

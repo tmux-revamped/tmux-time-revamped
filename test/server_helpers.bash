@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/tmux_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/tmux_helpers.bash"
@@ -69,20 +68,20 @@ fixed_clock() {
   local stamp="$1" probe
   probe=$(/bin/date -d @0 +%s 2>/dev/null) || probe=""
   if [[ "${probe}" == 0 ]]; then
-    stand_in date 'case "${1:-}" in
--d | -r) exec /bin/date "$@" ;;
-*) exec /bin/date -d @'"${stamp}"' "$@" ;;
+    stand_in date "case \"\${1:-}\" in
+-d | -r) exec /bin/date \"\$@\" ;;
+*) exec /bin/date -d @${stamp}"' "$@" ;;
 esac'
   else
-    stand_in date 'case "${1:-}" in
--d | -r) exec /bin/date "$@" ;;
-*) exec /bin/date -r '"${stamp}"' "$@" ;;
+    stand_in date "case \"\${1:-}\" in
+-d | -r) exec /bin/date \"\$@\" ;;
+*) exec /bin/date -r ${stamp}"' "$@" ;;
 esac'
   fi
 }
 
 clipboard() {
-  stand_in pbcopy 'cat >"'"${BATS_TEST_TMPDIR}"'/clipboard"'
+  stand_in pbcopy 'cat >"'"${BATS_TEST_TMPDIR:?}"'/clipboard"'
   stand_in wl-copy 'cat >"'"${BATS_TEST_TMPDIR}"'/clipboard"'
   stand_in xclip 'cat >"'"${BATS_TEST_TMPDIR}"'/clipboard"'
 }

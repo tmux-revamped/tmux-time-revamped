@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/time_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/time_helpers.bash"
@@ -9,8 +8,8 @@ logged() {
 }
 
 other_owner() {
-  quiet sleep 'kept=$(grep -v "^@time_revamped_ticker_pid	" "'"${FAKE}"'/vars" || :)
-printf "%s\n@time_revamped_ticker_pid\tsomeone-else\n" "${kept}" | grep -v "^$" >"'"${FAKE}"'/vars.next"
+  quiet sleep "kept=\$(grep -v \"^@time_revamped_ticker_pid	\" \"${FAKE}/vars\" || :)
+printf \"%s\\n@time_revamped_ticker_pid\\tsomeone-else\\n\" \"\${kept}\" | grep -v \"^\$\" >\"${FAKE}"'/vars.next"
 mv -f "'"${FAKE}"'/vars.next" "'"${FAKE}"'/vars"'
 }
 
@@ -73,7 +72,7 @@ menu_line() {
 @test "plan - the default key is left alone when something else holds it, and bound again when the binding is the plugin's own" {
   # Arrange
   printf 'bind-key    -T prefix M-t     display-message mine\n' >"${FAKE}/keys"
-  planned 'time_revamped_plan; printf "[%s]\n" "${TIME_REVAMPED_SKIPPED}"; '
+  planned "time_revamped_plan; printf \"[%s]\\n\" \"\${TIME_REVAMPED_SKIPPED}\"; "
   [[ "${output}" == "[M-t]" ]]
   printf 'bind-key -r -T prefix M-t     run-shell "/old/bin/time-revamped menu"\n' >"${FAKE}/keys"
 
@@ -89,7 +88,7 @@ menu_line() {
   printf 'bind-key    -T prefix \\M-t     display-message mine\n' >"${FAKE}/keys"
 
   # Act
-  planned 'time_revamped_plan; printf "[%s]\n" "${TIME_REVAMPED_SKIPPED}"; '
+  planned "time_revamped_plan; printf \"[%s]\\n\" \"\${TIME_REVAMPED_SKIPPED}\"; "
 
   # Assert
   [[ "${output}" == "[M-t]" ]]
@@ -478,7 +477,7 @@ menu_line() {
 @test "calendar - opens cal in a popup that waits for a key" {
   # Arrange
   local expected
-  expected='display-popup -E cal; printf "\npress any key to close"; state=$(stty -g); stty -icanon -echo min 1 time 0; dd bs=1 count=1 >/dev/null 2>&1; stty "${state}"'
+  expected="display-popup -E cal; printf \"\\npress any key to close\"; state=\$(stty -g); stty -icanon -echo min 1 time 0; dd bs=1 count=1 >/dev/null 2>&1; stty \"\${state}\""
 
   # Act
   lib_run time 'time_revamped_calendar'
@@ -504,7 +503,7 @@ menu_line() {
 
 @test "calendar - a popup or a message tmux refuses to open leaves the key quiet" {
   # Arrange
-  printf '%s\n' 'display-popup -E cal; printf "\npress any key to close"; state=$(stty -g); stty -icanon -echo min 1 time 0; dd bs=1 count=1 >/dev/null 2>&1; stty "${state}"' "display-message time-revamped: tmux 3.2+ is required for the calendar popup" >"${FAKE}/refused"
+  printf '%s\n' "display-popup -E cal; printf \"\\npress any key to close\"; state=\$(stty -g); stty -icanon -echo min 1 time 0; dd bs=1 count=1 >/dev/null 2>&1; stty \"\${state}\"" "display-message time-revamped: tmux 3.2+ is required for the calendar popup" >"${FAKE}/refused"
   lib_run time 'time_revamped_calendar'
   [[ "${status}" -eq 0 ]]
   tmux_is 3.1
@@ -555,13 +554,13 @@ menu_line() {
 
 @test "plan - a menu item quotes backslashes, double quotes and dollar signs for tmux" {
   # Arrange
-  local script='time_revamped_tmux_string "a\b\"c\$d"'
+  local script="time_revamped_tmux_string \"a\\b\\\"c\\\$d\""
 
   # Act
   lib_run time "${script}"
 
   # Assert
-  [[ "${output}" == 'a\\b\"c\$d' ]]
+  [[ "${output}" == "a\\\\b\\\"c\\\$d" ]]
 }
 
 @test "plan - a key chord table written by tmux with -r and the table name is read for its key" {
@@ -602,7 +601,7 @@ menu_line() {
   quiet tmux 'exit 1'
 
   # Act
-  lib_run time 'time_revamped_version; printf "[%s]\n" "${TIME_REVAMPED_TMUX}"; time_revamped_setting_rows | head -n 1'
+  lib_run time "time_revamped_version; printf \"[%s]\\n\" \"\${TIME_REVAMPED_TMUX}\"; time_revamped_setting_rows | head -n 1"
 
   # Assert
   [[ "${lines[0]}" == "[]" ]]
@@ -611,7 +610,7 @@ menu_line() {
 
 @test "plan - a hash in a name is doubled before tmux reads it as a format" {
   # Arrange
-  local script='time_revamped_doubled "a#b##c#"; printf "%s\n" "${TIME_REVAMPED_DOUBLED}"; time_revamped_doubled "plain"; printf "%s\n" "${TIME_REVAMPED_DOUBLED}"'
+  local script="time_revamped_doubled \"a#b##c#\"; printf \"%s\\n\" \"\${TIME_REVAMPED_DOUBLED}\"; time_revamped_doubled \"plain\"; printf \"%s\\n\" \"\${TIME_REVAMPED_DOUBLED}\""
 
   # Act
   lib_run time "${script}"
@@ -651,7 +650,7 @@ menu_line() {
   option zone_separator ""
 
   # Act
-  lib_run time 'time_revamped_load; printf "[%s][%s]\n" "${TIME_REVAMPED_S_menu_key}" "${TIME_REVAMPED_S_zone_separator}"'
+  lib_run time "time_revamped_load; printf \"[%s][%s]\\n\" \"\${TIME_REVAMPED_S_menu_key}\" \"\${TIME_REVAMPED_S_zone_separator}\""
 
   # Assert
   [[ "${output}" == "[M-t][ ]" ]]
@@ -662,7 +661,7 @@ menu_line() {
   option timezones Asia/Tokyo
 
   # Act
-  lib_run time 'export TIME_REVAMPED_TIMEZONES=Europe/London; time_revamped_load; printf "%s\n" "${TIME_REVAMPED_S_timezones}"'
+  lib_run time "export TIME_REVAMPED_TIMEZONES=Europe/London; time_revamped_load; printf \"%s\\n\" \"\${TIME_REVAMPED_S_timezones}\""
 
   # Assert
   [[ "${output}" == Europe/London ]]

@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/server_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/server_helpers.bash"
@@ -208,4 +207,60 @@ everything() {
   keys=$(prefix_keys)
   run grep -c -x -e F1 -e F2 -e F3 <<<"${keys}"
   [[ "${output}" == "3" ]]
+}
+
+@test "entrypoint - a value of several lines in every option the loader reads keeps apply working and turns the placeholder into its published option" {
+  # Arrange
+  local loaded loaded_names several=$'/ 8%\n/System/Volumes/VM 3%\n/x 1%'
+  loaded_names=$(sh -c '. "$1/lib/state.sh" && printf "%s\n" "${TIME_REVAMPED_SETTINGS}" | cut -f 1 && printf "%s\n" ${TIME_REVAMPED_LIVE:-}' sh "${ROOT}")
+  while IFS= read -r loaded; do
+    case "${loaded}" in
+    '' | *key* | render) continue ;;
+    *) tmux set-option -g "@time_revamped_${loaded}" "${several}" ;;
+    esac
+  done <<<"${loaded_names}"
+  tmux set-option -g @time_revamped_render options
+  tmux set-option -g status-right '#{time_clock} end'
+
+  # Act
+  tmux run-shell "'${ROOT}/time-revamped.tmux' >'${BATS_TEST_TMPDIR:?}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux show-option -gqv status-right
+  [[ "${output}" == '#{E:@time_revamped_out_clock} end' ]]
+}
+
+@test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
+  # Arrange
+  tmux set-option -g @time_revamped_render options
+  tmux set-option -g status-right $'a\n#{time_clock} \\n\nb'
+
+  # Act
+  tmux run-shell "'${ROOT}/time-revamped.tmux' >'${BATS_TEST_TMPDIR}/apply.out' 2>&1; echo \$? >'${BATS_TEST_TMPDIR}/apply.code'"
+
+  # Assert
+  run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
+  [[ "${output}" == "0" ]]
+  run tmux -u show-option -gqv status-right
+  [[ "${output}" == $'a\n#{E:@time_revamped_out_clock} \\n\nb' ]]
+}
+
+@test "entrypoint - a plan argument of several lines prints on one line and reaches tmux whole" {
+  # Arrange
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  local value=$'one\n"two" \\n' script="REVAMPED_LIB=\$1/lib; . \"\${REVAMPED_LIB}/time.sh\"; TIME_REVAMPED_PLAN=; time_revamped_emit set-option -g @several \"\$2\"; time_revamped_lines; time_revamped_json; time_revamped_send; TIME_REVAMPED_PLAN=; time_revamped_emit set-option -g @again \"\$2\"; time_revamped_send_each"
+
+  # Act
+  TMUX="${TMUX_SOCKET},1,0" run "${shell[@]}" -c "${script}" sh "${ROOT}" "${value}"
+
+  # Assert
+  [[ "${lines[0]}" == 'set-option -g @several one\n"two" \\n' ]]
+  [[ "${lines[1]}" == '{"bindings":[["set-option","-g","@several","one\n\"two\" \\n"]]}' ]]
+  run tmux -u show-option -gqv @several
+  [[ "${output}" == "${value}" ]]
+  run tmux -u show-option -gqv @again
+  [[ "${output}" == "${value}" ]]
 }

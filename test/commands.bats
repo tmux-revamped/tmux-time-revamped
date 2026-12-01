@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/time_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/time_helpers.bash"
@@ -158,10 +157,10 @@ zoneinfo() {
 
 @test "status - a switch outside 0 and 1 is a bad value" {
   # Arrange
-  export TIME_REVAMPED_COMPACT=yes
+  local time_revamped_compact=yes
 
   # Act
-  tool status zones
+  TIME_REVAMPED_COMPACT="${time_revamped_compact}" tool status zones
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -170,10 +169,10 @@ zoneinfo() {
 
 @test "status - the interval is minute or a whole number" {
   # Arrange
-  export TIME_REVAMPED_INTERVAL=often
+  local time_revamped_interval=often
 
   # Act
-  tool status clock
+  TIME_REVAMPED_INTERVAL="${time_revamped_interval}" tool status clock
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -182,16 +181,16 @@ zoneinfo() {
 
 @test "status - an interval of minute, a number and an empty value pass" {
   # Arrange
-  export TIME_REVAMPED_INTERVAL=minute
-  tool status clock
+  local time_revamped_interval=minute
+  TIME_REVAMPED_INTERVAL="${time_revamped_interval}" tool status clock
   [[ "${status}" -eq 0 ]]
-  export TIME_REVAMPED_INTERVAL=30
-  tool status clock
+  local time_revamped_interval=30
+  TIME_REVAMPED_INTERVAL="${time_revamped_interval}" tool status clock
   [[ "${status}" -eq 0 ]]
-  export TIME_REVAMPED_INTERVAL=
+  local time_revamped_interval=''
 
   # Act
-  tool status clock
+  TIME_REVAMPED_INTERVAL="${time_revamped_interval}" tool status clock
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -199,10 +198,11 @@ zoneinfo() {
 
 @test "status - only the first bad value is named" {
   # Arrange
-  export TIME_REVAMPED_COMPACT=yes TIME_REVAMPED_WORK_HOURS=maybe
+  local time_revamped_compact=yes
+  export TIME_REVAMPED_WORK_HOURS=maybe
 
   # Act
-  tool status clock
+  TIME_REVAMPED_COMPACT="${time_revamped_compact}" tool status clock
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -274,11 +274,11 @@ zoneinfo() {
 
 @test "apply - the apply command of the menu says how many keys it bound" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers "Apply them now"
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers "Apply them now"
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -287,12 +287,12 @@ zoneinfo() {
 
 @test "apply - the menu says keys in the plural" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  option calendar_key F1
-  answers "Apply them now"
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" option calendar_key F1
+  REVAMPED_TEST_GUM="${gum}" answers "Apply them now"
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -320,10 +320,10 @@ zoneinfo() {
 
 @test "card - draws a table where gum draws" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
+  local gum=1
 
   # Act
-  tool card
+  REVAMPED_TEST_GUM="${gum}" tool card
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -528,10 +528,10 @@ zoneinfo() {
 
 @test "doctor - the table where gum draws" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
+  local gum=1
 
   # Act
-  tool doctor
+  REVAMPED_TEST_GUM="${gum}" tool doctor
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -540,11 +540,11 @@ zoneinfo() {
 
 @test "the menu - Show the time now prints the card" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers "Show the time now"
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers "Show the time now"
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -553,11 +553,11 @@ zoneinfo() {
 
 @test "the menu - List the bindings prints the plan" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers "List the bindings"
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers "List the bindings"
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -566,11 +566,11 @@ zoneinfo() {
 
 @test "the menu - Check this machine runs doctor" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers "Check this machine"
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers "Check this machine"
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]
@@ -579,11 +579,11 @@ zoneinfo() {
 
 @test "the menu - Help prints the page" {
   # Arrange
-  export REVAMPED_TEST_GUM=1
-  answers "Help"
+  local gum=1
+  REVAMPED_TEST_GUM="${gum}" answers "Help"
 
   # Act
-  tool
+  REVAMPED_TEST_GUM="${gum}" tool
 
   # Assert
   [[ "${status}" -eq 0 ]]

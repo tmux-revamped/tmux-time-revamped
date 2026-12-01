@@ -1,11 +1,11 @@
 #!/bin/sh
 [ -n "${ZSH_VERSION:-}" ] && emulate sh
-set -eu
+set -u
 
 time_revamped_self="$0"
 case "${time_revamped_self}" in
 */*) ;;
-*) time_revamped_self="$(command -v -- "${time_revamped_self}")" ;;
+*) time_revamped_self="$(command -v -- "${time_revamped_self}")" || exit ;;
 esac
 time_revamped_lib="$(cd "${time_revamped_self%/*}/../lib" && pwd)" || exit 1
 
@@ -18,30 +18,30 @@ done
 
 REVAMPED_LIB="${time_revamped_lib}"
 # shellcheck source=SCRIPTDIR/../lib/core.sh
-. "${REVAMPED_LIB}/core.sh"
+. "${REVAMPED_LIB}/core.sh" || exit
+# shellcheck source=SCRIPTDIR/../lib/state.sh
+. "${REVAMPED_LIB}/state.sh" || exit
 # shellcheck source=SCRIPTDIR/../lib/time.sh
-. "${REVAMPED_LIB}/time.sh"
+. "${REVAMPED_LIB}/time.sh" || exit
 
 time_revamped_interface() {
-  # shellcheck disable=SC2034
   REVAMPED_UI_NAME=time-revamped REVAMPED_UI_VERSION="${TIME_REVAMPED_VERSION}" REVAMPED_UI_TAGLINE="local and world clocks in the status bar"
   if [ -n "${TIME_REVAMPED_ACCENT:-}" ]; then
-    # shellcheck disable=SC2034
     REVAMPED_UI_ACCENT_CHOICE="${TIME_REVAMPED_ACCENT}" REVAMPED_UI_ACCENT_NAME=TIME_REVAMPED_ACCENT
   fi
   # shellcheck source=SCRIPTDIR/../lib/cli.sh
-  . "${REVAMPED_LIB}/cli.sh"
+  . "${REVAMPED_LIB}/cli.sh" || return
   # shellcheck source=SCRIPTDIR/../lib/doctor.sh
   . "${REVAMPED_LIB}/doctor.sh"
 }
 
 time_revamped_usage() {
-  time_revamped_interface
+  time_revamped_interface || return
   revamped_cli_usage_error "$1"
 }
 
 time_revamped_bad() {
-  time_revamped_interface
+  time_revamped_interface || return
   revamped_cli_die "$1"
 }
 
@@ -234,7 +234,6 @@ time_revamped_doctor_clipboard() {
 }
 
 time_revamped_doctor_zoneinfo() {
-  # shellcheck disable=SC2154
   if [ -d "${TIME_REVAMPED_ZONEINFO}" ]; then
     revamped_doctor_line zoneinfo ok "${TIME_REVAMPED_ZONEINFO}, holds the zone names"
     return 0
@@ -247,7 +246,7 @@ time_revamped_doctor_zones() {
     revamped_doctor_line timezones ok "none configured"
     return 0
   fi
-  time_revamped_doctor_zones_list=$(time_revamped_words "${TIME_REVAMPED_S_timezones}")
+  time_revamped_doctor_zones_list=$(time_revamped_words "${TIME_REVAMPED_S_timezones}") || return
   time_revamped_doctor_zones_count=0 time_revamped_doctor_zones_bad=""
   while IFS= read -r time_revamped_doctor_zones_zone; do
     [ -n "${time_revamped_doctor_zones_zone}" ] || continue
@@ -272,40 +271,39 @@ time_revamped_doctor_keys() {
 }
 
 time_revamped_doctor_settings() {
-  time_revamped_doctor_settings_rows=$(time_revamped_setting_rows)
-  # shellcheck disable=SC2154
+  time_revamped_doctor_settings_rows=$(time_revamped_setting_rows) || return
   revamped_doctor_settings "${TIME_REVAMPED_KINDS}" "${time_revamped_doctor_settings_rows}"
 }
 
 time_revamped_doctor() {
-  time_revamped_plan
+  time_revamped_plan || return
   revamped_doctor_tmux
   time_revamped_doctor_popup
-  revamped_doctor_core_tools awk sed tr date env readlink
+  revamped_doctor_core_tools awk sed tr date env readlink || return
   time_revamped_doctor_source cal "draws the calendar popup" "without it the calendar popup is empty"
   time_revamped_doctor_clipboard
   time_revamped_doctor_source curl "asks geoip for the place label" "without it geoip is off and the local label comes from the timezone"
   time_revamped_doctor_zoneinfo
-  time_revamped_doctor_zones
-  time_revamped_doctor_settings
+  time_revamped_doctor_zones || return
+  time_revamped_doctor_settings || return
   time_revamped_doctor_keys
-  revamped_doctor_gum
-  revamped_doctor_finish
+  revamped_doctor_gum || return
+  revamped_doctor_finish || return
   [ "${REVAMPED_DOCTOR_MISSING}" -eq 0 ] || exit 1
 }
 
 time_revamped_list() {
-  time_revamped_plan
+  time_revamped_plan || return
   if [ -n "${time_revamped_as_json}" ]; then
-    time_revamped_json
+    time_revamped_json || return
     return 0
   fi
   time_revamped_lines
 }
 
 time_revamped_apply_command() {
-  time_revamped_apply
-  time_revamped_apply_command_sent=$(time_revamped_bindings)
+  time_revamped_apply || return 1
+  time_revamped_apply_command_sent=$(time_revamped_bindings) || return
   case "${time_revamped_apply_command_sent}" in
   1) printf 'Applied. 1 key is bound.\n' ;;
   *) printf 'Applied. %s keys are bound.\n' "${time_revamped_apply_command_sent}" ;;
@@ -318,43 +316,43 @@ time_revamped_card_row() {
 }
 
 time_revamped_card_figure() {
-  time_revamped_value "$2"
+  time_revamped_value "$2" || return
   time_revamped_card_row "$1"
 }
 
 time_revamped_card_styled() {
-  time_revamped_value "$2"
-  TIME_REVAMPED_OUT=$(printf '%s\n' "${TIME_REVAMPED_OUT}" | sed -e 's/#\[[^]]*\]//g')
+  time_revamped_value "$2" || return
+  TIME_REVAMPED_OUT=$(printf '%s\n' "${TIME_REVAMPED_OUT}" | sed -e 's/#\[[^]]*\]//g') || return
   time_revamped_card_row "$1"
 }
 
 time_revamped_card_rows() {
   TIME_REVAMPED_CARD=""
-  time_revamped_card_figure Time datetime
-  time_revamped_card_figure ISO iso
-  time_revamped_card_figure Epoch epoch
-  time_revamped_card_figure Offset offset
-  time_revamped_card_figure Week week
-  time_revamped_card_figure "Day of year" doy
-  time_revamped_card_styled Local local
-  time_revamped_card_styled Zones zones
-  time_revamped_card_figure Countdown until
-  time_revamped_card_figure Stopwatch elapsed
-  time_revamped_card_figure "Clock change" dst
+  time_revamped_card_figure Time datetime || return
+  time_revamped_card_figure ISO iso || return
+  time_revamped_card_figure Epoch epoch || return
+  time_revamped_card_figure Offset offset || return
+  time_revamped_card_figure Week week || return
+  time_revamped_card_figure "Day of year" doy || return
+  time_revamped_card_styled Local local || return
+  time_revamped_card_styled Zones zones || return
+  time_revamped_card_figure Countdown until || return
+  time_revamped_card_figure Stopwatch elapsed || return
+  time_revamped_card_figure "Clock change" dst || return
   time_revamped_card_figure Overlap overlap
 }
 
 time_revamped_card() {
-  time_revamped_load
-  time_revamped_card_rows
-  time_revamped_value iso
+  time_revamped_load || return
+  time_revamped_card_rows || return
+  time_revamped_value iso || return
   time_revamped_card_closing="Read. It is ${TIME_REVAMPED_OUT}."
   if revamped_ui_out; then
-    printf 'Figure\tValue\n%s' "${TIME_REVAMPED_CARD}" | revamped_ui_table
-    revamped_ui_done "${time_revamped_card_closing}"
+    printf 'Figure\tValue\n%s' "${TIME_REVAMPED_CARD}" | revamped_ui_table || return
+    revamped_ui_done "${time_revamped_card_closing}" || return
     return 0
   fi
-  printf '%s' "${TIME_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-14s %s\n", $1, $2 }'
+  printf '%s' "${TIME_REVAMPED_CARD}" | awk -F '\t' '{ printf "%-14s %s\n", $1, $2 }' || return
   printf '%s\n' "${time_revamped_card_closing}"
 }
 
@@ -366,21 +364,19 @@ time_revamped_status_command() {
 }
 
 time_revamped_status_refused() {
-  [ -n "$1" ] || time_revamped_usage "no placeholder given"
+  [ -n "$1" ] || time_revamped_usage "no placeholder given" || return
   time_revamped_bad "status must be datetime, date, clock, zones, local, until, elapsed, epoch, iso, offset, week, doy, dst or overlap, got: $1"
 }
 
 time_revamped_daemon_command() {
-  set +e
   time_revamped_daemon
   time_revamped_daemon_command_ended=$?
-  set -e
   [ "${time_revamped_daemon_command_ended}" -ne 0 ] || exec "${time_revamped_self}" daemon
 }
 
 time_revamped_start_menu() {
-  revamped_cli_require_terminal
-  time_revamped_start_menu_choice=$(revamped_cli_menu "Show the time now" "List the bindings" "Apply them now" "Check this machine" "Help")
+  revamped_cli_require_terminal || return
+  time_revamped_start_menu_choice=$(revamped_cli_menu "Show the time now" "List the bindings" "Apply them now" "Check this machine" "Help") || exit
   case "${time_revamped_start_menu_choice}" in
   "Show the time now") time_revamped_card ;;
   "List the bindings") time_revamped_list ;;
@@ -404,18 +400,18 @@ time_revamped_dispatch() {
 
 time_revamped_known() {
   [ "$1" != --theme ] || return 0
-  time_revamped_known_name=$(time_revamped_setting_name "$1")
+  time_revamped_known_name=$(time_revamped_setting_name "$1") || return
   [ -n "${time_revamped_known_name}" ] || time_revamped_usage "unknown option '$1'"
 }
 
 time_revamped_set() {
-  time_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]')
+  time_revamped_set_upper=$(printf '%s\n' "$1" | tr '[:lower:]' '[:upper:]') || return
   export "TIME_REVAMPED_${time_revamped_set_upper}=$2"
 }
 
 time_revamped_option() {
-  time_revamped_option_name=$(time_revamped_setting_name "$1")
-  [ -n "${time_revamped_option_name}" ] || time_revamped_usage "unknown option '$1'"
+  time_revamped_option_name=$(time_revamped_setting_name "$1") || return
+  [ -n "${time_revamped_option_name}" ] || time_revamped_usage "unknown option '$1'" || return
   time_revamped_set "${time_revamped_option_name}" "$2"
 }
 
@@ -451,7 +447,7 @@ time_revamped_check_values() {
 }
 
 time_revamped_check() {
-  time_revamped_check_found=$(time_revamped_check_values)
+  time_revamped_check_found=$(time_revamped_check_values) || return
   [ -z "${time_revamped_check_found}" ] || time_revamped_check_failed "${time_revamped_check_found}"
 }
 
@@ -472,30 +468,30 @@ time_revamped_main() {
     0:--json) time_revamped_as_json=1 ;;
     0:-h | 0:-V | 0:--help | 0:--version) set -- "$@" "${time_revamped_arg}" ;;
     0:--theme=*) time_revamped_theme="${time_revamped_arg#--theme=}" ;;
-    0:--*=*) time_revamped_option "${time_revamped_arg%%=*}" "${time_revamped_arg#*=}" ;;
+    0:--*=*) time_revamped_option "${time_revamped_arg%%=*}" "${time_revamped_arg#*=}" || return ;;
     0:--*)
-      time_revamped_known "${time_revamped_arg}"
-      [ "${time_revamped_left}" -gt 0 ] || time_revamped_usage "option '${time_revamped_arg}' needs a value"
+      time_revamped_known "${time_revamped_arg}" || return
+      [ "${time_revamped_left}" -gt 0 ] || time_revamped_usage "option '${time_revamped_arg}' needs a value" || return
       if [ "${time_revamped_arg}" = --theme ]; then
         time_revamped_theme="$1"
       else
-        time_revamped_option "${time_revamped_arg}" "$1"
+        time_revamped_option "${time_revamped_arg}" "$1" || return
       fi
       shift
       time_revamped_left=$((time_revamped_left - 1))
       ;;
-    0:-?*) time_revamped_usage "unknown option '${time_revamped_arg}'" ;;
+    0:-?*) time_revamped_usage "unknown option '${time_revamped_arg}'" || return ;;
     *) set -- "$@" "${time_revamped_arg}" ;;
     esac
   done
-  time_revamped_check
+  time_revamped_check || return
   time_revamped_run "${time_revamped_theme}" "$@"
 }
 
 time_revamped_run() {
   time_revamped_run_theme="$1"
   shift
-  [ -z "${time_revamped_as_json}" ] || [ "${1:-}" = list ] || time_revamped_usage "option '--json' works only with list"
+  [ -z "${time_revamped_as_json}" ] || [ "${1:-}" = list ] || time_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) time_revamped_apply ;;
   status) time_revamped_status_command "${2:-}" ;;
@@ -506,8 +502,8 @@ time_revamped_run() {
   toggle-format) time_revamped_toggle ;;
   daemon) time_revamped_daemon_command ;;
   *)
-    time_revamped_interface
-    revamped_cli_start "${time_revamped_run_theme}"
+    time_revamped_interface || return
+    revamped_cli_start "${time_revamped_run_theme}" || return
     time_revamped_dispatch "$@"
     ;;
   esac

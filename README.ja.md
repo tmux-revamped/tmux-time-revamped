@@ -181,7 +181,7 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_zone_labels` | 空 | 順番でゾーンに対応する、カンマ区切りのラベル |
 | `@time_revamped_zone_separator` | 空白1つ | 世界時計の項目の間に入れる文字列 |
 | `@time_revamped_weekend_override` | `1` | `0`で週末も時間帯の色とアイコンを使用 |
-| `@time_revamped_local_label` | 空 | `#{time_local}`の固定ラベル |
+| `@time_revamped_local_label` | 空 | `#{time_local}`の固定ラベル。`off` で何も表示しません |
 | `@time_revamped_local_source` | `timezone` | `timezone`か`geoip` |
 | `@time_revamped_geoip_endpoint` | `https://ipinfo.io/city` | 都市名のテキストか、`city`フィールドを持つJSONを返すURL |
 | `@time_revamped_geoip_interval` | `30` | geoip要求の間隔、分単位 |
@@ -202,12 +202,12 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_primary` | 空 | 強調するゾーンの、0から数えた番号 |
 | `@time_revamped_primary_style` | `#[bold]` | 強調するゾーンのスタイル。`none`で無効 |
 | `@time_revamped_countdown_target` | 空 | `#{time_until}`の目標日時 |
-| `@time_revamped_countdown_label` | 空 | カウントダウンの前に付ける文字列 |
+| `@time_revamped_countdown_label` | 空 | カウントダウンの前に付ける文字列。`off` で何も表示しません |
 | `@time_revamped_countdown_done` | `now` | 目標を過ぎた後の文字列 |
 | `@time_revamped_dst_zone` | 空 | `#{time_dst}`が監視するゾーン。空ならローカル |
 | `@time_revamped_dst_horizon` | `14` | 時刻の切り替えを探す日数 |
-| `@time_revamped_dst_label` | `DST` | 日数の前に付ける文字列 |
-| `@time_revamped_overlap_label` | `overlap` | 重なりの時間帯の前に付ける文字列 |
+| `@time_revamped_dst_label` | `DST` | 日数の前に付ける文字列。`off` で何も表示しません |
+| `@time_revamped_overlap_label` | `overlap` | 重なりの時間帯の前に付ける文字列。`off` で何も表示しません |
 | `@time_revamped_overlap_none` | `no overlap` | 共通の時間がないときの文字列 |
 | `@time_revamped_render` | `jobs` | `options`でレンダーモードを有効にします。それ以外の値は`jobs`として扱います |
 | `@time_revamped_interval` | `minute` | レンダーモードの間隔。`minute`か秒数。それ以外は`status-interval`、さらに5秒の順で代わりに使います |

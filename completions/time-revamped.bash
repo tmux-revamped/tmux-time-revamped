@@ -1,5 +1,10 @@
 # shellcheck shell=bash
-# shellcheck disable=SC2207
+
+_time_revamped_reply() {
+  local words
+  words=$(compgen "$@") || :
+  IFS=$'\n' read -r -d '' -a COMPREPLY <<<"${words}" || :
+}
 
 _time_revamped() {
   local cur prev
@@ -8,51 +13,51 @@ _time_revamped() {
 
   case "${prev}" in
   --theme)
-    COMPREPLY=($(compgen -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}"))
+    _time_revamped_reply -W "kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono" -- "${cur}" || :
     return
     ;;
   status)
-    COMPREPLY=($(compgen -W "datetime date clock zones local until elapsed epoch iso offset week doy dst overlap" -- "${cur}"))
+    _time_revamped_reply -W "datetime date clock zones local until elapsed epoch iso offset week doy dst overlap" -- "${cur}" || :
     return
     ;;
   copy)
-    COMPREPLY=($(compgen -W "iso epoch" -- "${cur}"))
+    _time_revamped_reply -W "iso epoch" -- "${cur}" || :
     return
     ;;
   --date-format)
-    COMPREPLY=($(compgen -W "YMD MD DM MDY DMY hide" -- "${cur}"))
+    _time_revamped_reply -W "YMD MD DM MDY DMY hide" -- "${cur}" || :
     return
     ;;
   --time-format)
-    COMPREPLY=($(compgen -W "24H 12H hide" -- "${cur}"))
+    _time_revamped_reply -W "24H 12H hide" -- "${cur}" || :
     return
     ;;
   --compact)
-    COMPREPLY=($(compgen -W "0 1" -- "${cur}"))
+    _time_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
   --weekend-override)
-    COMPREPLY=($(compgen -W "0 1" -- "${cur}"))
+    _time_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
   --local-source)
-    COMPREPLY=($(compgen -W "timezone geoip" -- "${cur}"))
+    _time_revamped_reply -W "timezone geoip" -- "${cur}" || :
     return
     ;;
   --icon-position)
-    COMPREPLY=($(compgen -W "middle before" -- "${cur}"))
+    _time_revamped_reply -W "middle before" -- "${cur}" || :
     return
     ;;
   --relative-day)
-    COMPREPLY=($(compgen -W "0 1" -- "${cur}"))
+    _time_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
   --work-hours)
-    COMPREPLY=($(compgen -W "0 1" -- "${cur}"))
+    _time_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
   --render)
-    COMPREPLY=($(compgen -W "jobs options" -- "${cur}"))
+    _time_revamped_reply -W "jobs options" -- "${cur}" || :
     return
     ;;
   --menu-key | --calendar-key | --copy-key | --mark-key | --timezones | --zone-labels | --zone-separator | --local-label | --geoip-endpoint | --geoip-interval | --morning-color | --day-color | --afternoon-color | --evening-color | --night-color | --weekend-color | --sunrise-icon | --morning-icon | --day-icon | --afternoon-icon | --sunset-icon | --evening-icon | --night-icon | --weekend-icon | --reset | --work-start | --work-end | --dim-style | --primary | --primary-style | --countdown-target | --countdown-label | --countdown-done | --dst-zone | --dst-horizon | --dst-label | --overlap-label | --overlap-none | --interval)
@@ -61,7 +66,7 @@ _time_revamped() {
   *) ;;
   esac
 
-  COMPREPLY=($(compgen -W "apply list status card menu calendar copy mark toggle-format daemon doctor version help --json --theme --menu-key --calendar-key --copy-key --mark-key --date-format --time-format --timezones --compact --zone-labels --zone-separator --weekend-override --local-label --local-source --geoip-endpoint --geoip-interval --morning-color --day-color --afternoon-color --evening-color --night-color --weekend-color --sunrise-icon --morning-icon --day-icon --afternoon-icon --sunset-icon --evening-icon --night-icon --weekend-icon --icon-position --reset --relative-day --work-hours --work-start --work-end --dim-style --primary --primary-style --countdown-target --countdown-label --countdown-done --dst-zone --dst-horizon --dst-label --overlap-label --overlap-none --render --interval" -- "${cur}"))
+  _time_revamped_reply -W "apply list status card menu calendar copy mark toggle-format daemon doctor version help --json --theme --menu-key --calendar-key --copy-key --mark-key --date-format --time-format --timezones --compact --zone-labels --zone-separator --weekend-override --local-label --local-source --geoip-endpoint --geoip-interval --morning-color --day-color --afternoon-color --evening-color --night-color --weekend-color --sunrise-icon --morning-icon --day-icon --afternoon-icon --sunset-icon --evening-icon --night-icon --weekend-icon --icon-position --reset --relative-day --work-hours --work-start --work-end --dim-style --primary --primary-style --countdown-target --countdown-label --countdown-done --dst-zone --dst-horizon --dst-label --overlap-label --overlap-none --render --interval" -- "${cur}" || :
 }
 
 complete -F _time_revamped time-revamped

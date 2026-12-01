@@ -3,17 +3,17 @@
 [ -n "${TIME_REVAMPED_TIME_LOADED:-}" ] && return 0
 TIME_REVAMPED_TIME_LOADED=1
 
-# shellcheck source=SCRIPTDIR/state.sh
+# shellcheck source=SCRIPTDIR/../lib/state.sh
 . "${REVAMPED_LIB:?}/state.sh"
-# shellcheck source=SCRIPTDIR/platform.sh
+# shellcheck source=SCRIPTDIR/../lib/platform.sh
 . "${REVAMPED_LIB}/platform.sh"
-# shellcheck source=SCRIPTDIR/command.sh
+# shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
-# shellcheck source=SCRIPTDIR/cache.sh
+# shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
-# shellcheck source=SCRIPTDIR/publish.sh
+# shellcheck source=SCRIPTDIR/../lib/publish.sh
 . "${REVAMPED_LIB}/publish.sh"
-# shellcheck source=SCRIPTDIR/ticker.sh
+# shellcheck source=SCRIPTDIR/../lib/ticker.sh
 . "${REVAMPED_LIB}/ticker.sh"
 
 time_revamped_format() {
@@ -21,26 +21,18 @@ time_revamped_format() {
 }
 
 time_revamped_resolve() {
-  env | TIME_REVAMPED_ROWS="${TIME_REVAMPED_SETTINGS}" TIME_REVAMPED_VALUES="$1" awk -v live="${TIME_REVAMPED_LIVE}" '
+  time_revamped_resolve_rows="${TIME_REVAMPED_SETTINGS}" time_revamped_resolve_values="$1" awk -v live="${TIME_REVAMPED_LIVE}" "${REVAMPED_TMUX_CODEC}"'
     BEGIN {
-      count = split(ENVIRON["TIME_REVAMPED_ROWS"], rows, "\n")
-      split(ENVIRON["TIME_REVAMPED_VALUES"], given, "\t")
+      count = split(ENVIRON["time_revamped_resolve_rows"], rows, "\n")
+      split(ENVIRON["time_revamped_resolve_values"], given, "\t")
       for (i = 1; i <= count; i++) {
         at = index(rows[i], "\t")
         if (at == 0) { at = length(rows[i]) + 1 }
         name[i] = substr(rows[i], 1, at - 1)
-        value[i] = (given[i] != "") ? given[i] : substr(rows[i], at + 1)
-        want["TIME_REVAMPED_" toupper(name[i])] = i
+        value[i] = (given[i] != "") ? given[i] : revamped_encode(substr(rows[i], at + 1))
+        key = "TIME_REVAMPED_" toupper(name[i])
+        if (key in ENVIRON) { value[i] = revamped_encode(ENVIRON[key]) }
       }
-    }
-    {
-      at = index($0, "=")
-      key = substr($0, 1, at - 1)
-      if (key in want) {
-        value[want[key]] = substr($0, at + 1)
-      }
-    }
-    END {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
@@ -49,17 +41,16 @@ time_revamped_resolve() {
 }
 
 time_revamped_setting_rows() {
-  time_revamped_setting_rows_format=$(time_revamped_format)
-  time_revamped_setting_rows_live=$(tmux display-message -p "${time_revamped_setting_rows_format}" 2>/dev/null) || time_revamped_setting_rows_live=""
+  time_revamped_setting_rows_format=$(time_revamped_format) || return
+  time_revamped_setting_rows_live=$(revamped_tmux_fields "${time_revamped_setting_rows_format}") || return
   time_revamped_resolve "${time_revamped_setting_rows_live}"
 }
 
 time_revamped_load() {
-  time_revamped_load_values=$(time_revamped_setting_rows)
+  time_revamped_load_values=$(time_revamped_setting_rows) || return
   while IFS='	' read -r time_revamped_load_name time_revamped_load_value; do
-    IFS= read -r "TIME_REVAMPED_S_${time_revamped_load_name}" <<EOF
-${time_revamped_load_value}
-EOF
+    revamped_tmux_decode "${time_revamped_load_value}" || return
+    eval "TIME_REVAMPED_S_${time_revamped_load_name}=\${REVAMPED_TMUX_VALUE}"
   done <<EOF
 ${time_revamped_load_values}
 EOF
@@ -88,7 +79,8 @@ time_revamped_emit() {
     *\;) time_revamped_emit_arg="${time_revamped_emit_arg%;}\\;" ;;
     *) ;;
     esac
-    TIME_REVAMPED_PLAN="${TIME_REVAMPED_PLAN}${time_revamped_emit_arg:-${TIME_REVAMPED_EMPTY}}
+    revamped_tmux_word "${time_revamped_emit_arg}"
+    TIME_REVAMPED_PLAN="${TIME_REVAMPED_PLAN}${REVAMPED_TMUX_VALUE:-${TIME_REVAMPED_EMPTY}}
 "
   done
   TIME_REVAMPED_PLAN="${TIME_REVAMPED_PLAN}
@@ -109,7 +101,8 @@ time_revamped_send() {
     [ -z "${time_revamped_send_sep}" ] || set -- "$@" "${time_revamped_send_sep}"
     time_revamped_send_sep=""
     [ "${time_revamped_send_line}" != "${TIME_REVAMPED_EMPTY}" ] || time_revamped_send_line=""
-    set -- "$@" "${time_revamped_send_line}"
+    revamped_tmux_unword "${time_revamped_send_line}" || return
+    set -- "$@" "${REVAMPED_TMUX_VALUE}"
   done <<PLAN
 ${TIME_REVAMPED_PLAN}
 PLAN
@@ -123,7 +116,8 @@ time_revamped_send_each() {
   while IFS= read -r time_revamped_send_each_line; do
     if [ -n "${time_revamped_send_each_line}" ]; then
       [ "${time_revamped_send_each_line}" != "${TIME_REVAMPED_EMPTY}" ] || time_revamped_send_each_line=""
-      set -- "$@" "${time_revamped_send_each_line}"
+      revamped_tmux_unword "${time_revamped_send_each_line}" || return
+      set -- "$@" "${REVAMPED_TMUX_VALUE}"
       continue
     fi
     [ "$#" -gt 0 ] || continue
@@ -141,22 +135,22 @@ time_revamped_deliver() {
 }
 
 time_revamped_lines() {
-  printf '%s' "${TIME_REVAMPED_PLAN}" | awk -v empty="${TIME_REVAMPED_EMPTY}" '$0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
+  printf '%s' "${TIME_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${TIME_REVAMPED_EMPTY}" 'index($0, lines) == 1 { $0 = substr($0, length(lines) + 1) } $0 == empty { $0 = "\"\"" } $0 == "" && line != "" { print line; line = ""; next } $0 == "" { next } { line = (line == "" ? $0 : line " " $0) } END { if (line != "") { print line } }'
 }
 
 time_revamped_json() {
-  printf '%s' "${TIME_REVAMPED_PLAN}" | awk -v empty="${TIME_REVAMPED_EMPTY}" '
-    function quote(s,    out, i, c) {
+  printf '%s' "${TIME_REVAMPED_PLAN}" | awk -v lines="${REVAMPED_TMUX_LINES}" -v empty="${TIME_REVAMPED_EMPTY}" '
+    function quote(s, kept,    out, i, c) {
       out = ""
       for (i = 1; i <= length(s); i++) {
         c = substr(s, i, 1)
-        if (c == "\\") { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
+        if (c == "\\" && !kept) { out = out "\\\\" } else if (c == "\"") { out = out "\\\"" } else { out = out c }
       }
       return "\"" out "\""
     }
     /^$/ { if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" } args = ""; next }
     $0 == empty { $0 = "" }
-    { args = args (args == "" ? "" : ",") quote($0) }
+    { args = args (args == "" ? "" : ",") (index($0, lines) == 1 ? quote(substr($0, length(lines) + 1), 1) : quote($0, 0)) }
     END {
       if (args != "") { rows = rows (rows == "" ? "" : ",") "[" args "]" }
       print "{\"bindings\":[" rows "]}"
@@ -169,7 +163,7 @@ time_revamped_bindings() {
 }
 
 time_revamped_setting_name() {
-  time_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_')
+  time_revamped_setting_name_raw=$(printf '%s\n' "${1#--}" | tr '-' '_') || return
   case " ${TIME_REVAMPED_NAMES} " in
   *" ${time_revamped_setting_name_raw} "*) printf '%s\n' "${time_revamped_setting_name_raw}" ;;
   *) printf '\n' ;;
@@ -193,7 +187,7 @@ time_revamped_job_quote() {
 }
 
 time_revamped_carried() {
-  time_revamped_carried_set=$(env | sed -n 's/^TIME_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p')
+  time_revamped_carried_set=$(env | sed -n 's/^TIME_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${time_revamped_carried_set}" ] || return 0
   printf '%s\n' "${time_revamped_carried_set}" | TIME_REVAMPED_WANTED="${TIME_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["TIME_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -215,13 +209,13 @@ time_revamped_carried() {
 }
 time_revamped_tools() {
   time_revamped_tools_path="${REVAMPED_LIB%/lib}/bin/time-revamped"
-  TIME_REVAMPED_TOOL=$(time_revamped_literal "${time_revamped_tools_path}")
-  TIME_REVAMPED_JOB=$(time_revamped_job_quote "${time_revamped_tools_path}")
-  time_revamped_tools_rows=$(time_revamped_carried)
+  TIME_REVAMPED_TOOL=$(time_revamped_literal "${time_revamped_tools_path}") || return
+  TIME_REVAMPED_JOB=$(time_revamped_job_quote "${time_revamped_tools_path}") || return
+  time_revamped_tools_rows=$(time_revamped_carried) || return
   while IFS='	' read -r time_revamped_tools_flag time_revamped_tools_value; do
     [ -n "${time_revamped_tools_flag}" ] || continue
-    TIME_REVAMPED_TOOL="${TIME_REVAMPED_TOOL} --${time_revamped_tools_flag} $(time_revamped_literal "${time_revamped_tools_value}")"
-    TIME_REVAMPED_JOB="${TIME_REVAMPED_JOB} --${time_revamped_tools_flag} $(time_revamped_job_quote "${time_revamped_tools_value}")"
+    TIME_REVAMPED_TOOL="${TIME_REVAMPED_TOOL} --${time_revamped_tools_flag} $(time_revamped_literal "${time_revamped_tools_value}")" || return
+    TIME_REVAMPED_JOB="${TIME_REVAMPED_JOB} --${time_revamped_tools_flag} $(time_revamped_job_quote "${time_revamped_tools_value}")" || return
   done <<EOF
 ${time_revamped_tools_rows}
 EOF
@@ -353,9 +347,9 @@ time_revamped_minutes() {
   *) return 1 ;;
   esac
   time_revamped_minutes_digits="${1#?}"
-  time_revamped_int "${time_revamped_minutes_digits%??}"
+  time_revamped_int "${time_revamped_minutes_digits%??}" || return 1
   time_revamped_minutes_hours="${TIME_REVAMPED_NUMBER}"
-  time_revamped_int "${time_revamped_minutes_digits#??}"
+  time_revamped_int "${time_revamped_minutes_digits#??}" || return 1
   TIME_REVAMPED_NUMBER=$((time_revamped_minutes_hours * 60 + TIME_REVAMPED_NUMBER))
   case "$1" in
   -*) TIME_REVAMPED_NUMBER=$((0 - TIME_REVAMPED_NUMBER)) ;;
@@ -384,11 +378,11 @@ time_revamped_value_count() {
 }
 
 time_revamped_days() {
-  time_revamped_int "$1"
+  time_revamped_int "$1" || return 1
   time_revamped_days_year="${TIME_REVAMPED_NUMBER}"
-  time_revamped_int "$2"
+  time_revamped_int "$2" || return 1
   time_revamped_days_month="${TIME_REVAMPED_NUMBER}"
-  time_revamped_int "$3"
+  time_revamped_int "$3" || return 1
   time_revamped_days_day="${TIME_REVAMPED_NUMBER}"
   [ "${time_revamped_days_month}" -gt 2 ] || time_revamped_days_year=$((time_revamped_days_year - 1))
   time_revamped_days_era=$((time_revamped_days_year / 400))
@@ -417,12 +411,12 @@ time_revamped_epoch_of() {
   time_revamped_epoch_of_rest="${time_revamped_epoch_of_date#*-}"
   time_revamped_days "${time_revamped_epoch_of_date%%-*}" "${time_revamped_epoch_of_rest%%-*}" "${time_revamped_epoch_of_rest#*-}"
   time_revamped_epoch_of_days="${TIME_REVAMPED_NUMBER}"
-  time_revamped_int "${time_revamped_epoch_of_clock%%:*}"
+  time_revamped_int "${time_revamped_epoch_of_clock%%:*}" || return 1
   time_revamped_epoch_of_hours="${TIME_REVAMPED_NUMBER}"
   time_revamped_epoch_of_rest="${time_revamped_epoch_of_clock#*:}"
-  time_revamped_int "${time_revamped_epoch_of_rest%%:*}"
+  time_revamped_int "${time_revamped_epoch_of_rest%%:*}" || return 1
   time_revamped_epoch_of_minutes="${TIME_REVAMPED_NUMBER}"
-  time_revamped_int "${time_revamped_epoch_of_rest#*:}"
+  time_revamped_int "${time_revamped_epoch_of_rest#*:}" || return 1
   TIME_REVAMPED_EPOCH=$((time_revamped_epoch_of_days * 86400 + time_revamped_epoch_of_hours * 3600 + time_revamped_epoch_of_minutes * 60 + TIME_REVAMPED_NUMBER))
 }
 
@@ -457,7 +451,7 @@ time_revamped_value_until() {
   else
     time_revamped_duration "${time_revamped_value_until_left}"
   fi
-  [ -z "${TIME_REVAMPED_S_countdown_label}" ] || TIME_REVAMPED_OUT="${TIME_REVAMPED_S_countdown_label} ${TIME_REVAMPED_OUT}"
+  time_revamped_labelled "${TIME_REVAMPED_S_countdown_label}" "${TIME_REVAMPED_OUT}"
 }
 
 time_revamped_value_elapsed() {
@@ -518,7 +512,7 @@ time_revamped_value_dst() {
   while [ "${time_revamped_value_dst_day}" -le "${time_revamped_value_dst_horizon}" ]; do
     time_revamped_offset_at "${TIME_REVAMPED_S_dst_zone}" "$((time_revamped_value_dst_now + time_revamped_value_dst_day * 86400))"
     if [ -n "${TIME_REVAMPED_OUT}" ] && [ "${TIME_REVAMPED_OUT}" != "${time_revamped_value_dst_base}" ]; then
-      TIME_REVAMPED_OUT="${TIME_REVAMPED_S_dst_label} in ${time_revamped_value_dst_day}d"
+      time_revamped_labelled "${TIME_REVAMPED_S_dst_label}" "in ${time_revamped_value_dst_day}d"
       return 0
     fi
     time_revamped_value_dst_day=$((time_revamped_value_dst_day + 1))
@@ -589,10 +583,10 @@ time_revamped_value_overlap() {
   }
   time_revamped_offset_at "" "${TIME_REVAMPED_NOW}"
   time_revamped_minutes "${TIME_REVAMPED_OUT}" || :
-  time_revamped_value_overlap_window=$(time_revamped_overlap_window "${time_revamped_overlap_offsets_list}" "${time_revamped_value_overlap_start}" "${time_revamped_value_overlap_end}" "${TIME_REVAMPED_NUMBER}")
+  time_revamped_value_overlap_window=$(time_revamped_overlap_window "${time_revamped_overlap_offsets_list}" "${time_revamped_value_overlap_start}" "${time_revamped_value_overlap_end}" "${TIME_REVAMPED_NUMBER}") || return
   case "${time_revamped_value_overlap_window}" in
-  none) TIME_REVAMPED_OUT="${TIME_REVAMPED_S_overlap_label} ${TIME_REVAMPED_S_overlap_none}" ;;
-  *) TIME_REVAMPED_OUT="${TIME_REVAMPED_S_overlap_label} ${time_revamped_value_overlap_window}" ;;
+  none) time_revamped_labelled "${TIME_REVAMPED_S_overlap_label}" "${TIME_REVAMPED_S_overlap_none}" ;;
+  *) time_revamped_labelled "${TIME_REVAMPED_S_overlap_label}" "${time_revamped_value_overlap_window}" ;;
   esac
 }
 
@@ -659,16 +653,24 @@ time_revamped_icon() {
   esac
 }
 
+time_revamped_labelled() {
+  TIME_REVAMPED_OUT="$2"
+  case "$1" in
+  '' | off) return 0 ;;
+  *) TIME_REVAMPED_OUT="$1 $2" ;;
+  esac
+}
+
 time_revamped_entry() {
   time_revamped_color "$3" "$4"
   time_revamped_entry_color="${TIME_REVAMPED_OUT}"
   time_revamped_icon "$3" "$4"
   if [ -z "${TIME_REVAMPED_OUT}" ]; then
-    TIME_REVAMPED_OUT="${time_revamped_entry_color}$1 $2${TIME_REVAMPED_S_reset}"
+    TIME_REVAMPED_OUT="${time_revamped_entry_color}${1:+$1 }$2${TIME_REVAMPED_S_reset}"
   elif [ "${TIME_REVAMPED_S_icon_position}" = before ]; then
-    TIME_REVAMPED_OUT="${time_revamped_entry_color}${TIME_REVAMPED_OUT} $1 $2${TIME_REVAMPED_S_reset}"
+    TIME_REVAMPED_OUT="${time_revamped_entry_color}${TIME_REVAMPED_OUT} ${1:+$1 }$2${TIME_REVAMPED_S_reset}"
   else
-    TIME_REVAMPED_OUT="${time_revamped_entry_color}$1 ${TIME_REVAMPED_OUT} $2${TIME_REVAMPED_S_reset}"
+    TIME_REVAMPED_OUT="${time_revamped_entry_color}${1:+$1 }${TIME_REVAMPED_OUT} $2${TIME_REVAMPED_S_reset}"
   fi
 }
 
@@ -687,9 +689,9 @@ time_revamped_decorate() {
 time_revamped_badge() {
   TIME_REVAMPED_OUT=""
   revamped_cache_is_number "$1" || return 0
-  time_revamped_days "$1" "$2" "$3"
+  time_revamped_days "$1" "$2" "$3" || return
   time_revamped_badge_zone="${TIME_REVAMPED_NUMBER}"
-  time_revamped_days "$4" "$5" "$6"
+  time_revamped_days "$4" "$5" "$6" || return
   time_revamped_badge_delta=$((time_revamped_badge_zone - TIME_REVAMPED_NUMBER))
   if [ "${time_revamped_badge_delta}" -gt 0 ]; then
     TIME_REVAMPED_OUT="+${time_revamped_badge_delta}d"
@@ -766,8 +768,8 @@ time_revamped_geoip_chars_safe() {
 time_revamped_geoip_city() {
   TIME_REVAMPED_OUT=""
   case "$1" in
-  *'"city"'*) time_revamped_geoip_city_name=$(printf '%s' "$1" | sed -n 's/.*"city"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p') ;;
-  *) time_revamped_geoip_city_name=$(printf '%s\n' "$1" | sed -n 1p | tr -d '\r') ;;
+  *'"city"'*) time_revamped_geoip_city_name=$(printf '%s' "$1" | sed -n 's/.*"city"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p') || return ;;
+  *) time_revamped_geoip_city_name=$(printf '%s\n' "$1" | sed -n 1p | tr -d '\r') || return ;;
   esac
   [ -n "${time_revamped_geoip_city_name}" ] || return 0
   revamped_publish_count "${time_revamped_geoip_city_name}"
@@ -779,7 +781,7 @@ time_revamped_geoip_city() {
 
 time_revamped_geoip_refresh() {
   time_revamped_geoip_body=$(curl -fsS --max-time "${TIME_REVAMPED_GEOIP_TIMEOUT}" "${TIME_REVAMPED_S_geoip_endpoint}" 2>/dev/null) || time_revamped_geoip_body=""
-  time_revamped_geoip_city "${time_revamped_geoip_body}"
+  time_revamped_geoip_city "${time_revamped_geoip_body}" || return
   [ -z "${TIME_REVAMPED_OUT}" ] || TIME_REVAMPED_S_geoip_city="${TIME_REVAMPED_OUT}"
   revamped_cache_set geoip_city "${TIME_REVAMPED_S_geoip_city}"
 }
@@ -804,7 +806,7 @@ time_revamped_geoip_due() {
 time_revamped_geoip_poll() {
   time_revamped_geoip_due || return 0
   if [ "${TIME_REVAMPED_INTICK}" = 1 ]; then
-    time_revamped_geoip_refresh
+    time_revamped_geoip_refresh || return
     return 0
   fi
   time_revamped_geoip_limit
@@ -814,7 +816,7 @@ time_revamped_geoip_poll() {
 time_revamped_label_auto() {
   TIME_REVAMPED_OUT=""
   if [ "${TIME_REVAMPED_S_local_source}" = geoip ] && revamped_has_command curl; then
-    time_revamped_geoip_poll
+    time_revamped_geoip_poll || return
     TIME_REVAMPED_OUT="${TIME_REVAMPED_S_geoip_city}"
     [ -z "${TIME_REVAMPED_OUT}" ] || return 0
   fi
@@ -834,7 +836,7 @@ time_revamped_value_local() {
   time_revamped_pattern_time
   time_revamped_value_local_pattern="${TIME_REVAMPED_PATTERN:-%H:%M}"
   time_revamped_stamp "%H|${time_revamped_value_local_pattern}|%u"
-  IFS='|' read -r time_revamped_value_local_hour time_revamped_value_local_time time_revamped_value_local_day <<EOF
+  IFS='|' read -r time_revamped_value_local_hour time_revamped_value_local_time time_revamped_value_local_day <<EOF || return
 ${TIME_REVAMPED_OUT}
 EOF
   TIME_REVAMPED_OUT=""
@@ -844,13 +846,17 @@ EOF
   time_revamped_weekend "${time_revamped_value_local_day}"
   time_revamped_value_local_weekend="${TIME_REVAMPED_OUT}"
   TIME_REVAMPED_OUT="${TIME_REVAMPED_S_local_label}"
-  [ -n "${TIME_REVAMPED_OUT}" ] || time_revamped_label_auto
+  case "${TIME_REVAMPED_OUT}" in
+  off) TIME_REVAMPED_OUT="" ;;
+  '') time_revamped_label_auto || return ;;
+  *) ;;
+  esac
   time_revamped_entry "${TIME_REVAMPED_OUT}" "${time_revamped_value_local_time}" "${time_revamped_value_local_hour}" "${time_revamped_value_local_weekend}"
 }
 
 time_revamped_zone() {
   time_revamped_stamp_zone "%H|$1|%Z|%u|%Y|%m|%d" "$3"
-  IFS='|' read -r time_revamped_zone_hour time_revamped_zone_time time_revamped_zone_abbr time_revamped_zone_day time_revamped_zone_y time_revamped_zone_m time_revamped_zone_d <<EOF
+  IFS='|' read -r time_revamped_zone_hour time_revamped_zone_time time_revamped_zone_abbr time_revamped_zone_day time_revamped_zone_y time_revamped_zone_m time_revamped_zone_d <<EOF || return
 ${TIME_REVAMPED_OUT}
 EOF
   TIME_REVAMPED_OUT=""
@@ -871,7 +877,7 @@ EOF
   time_revamped_zone_entry="${TIME_REVAMPED_OUT}"
   time_revamped_zone_badge=""
   if [ "${TIME_REVAMPED_S_relative_day}" = 1 ]; then
-    time_revamped_badge "${time_revamped_zone_y}" "${time_revamped_zone_m}" "${time_revamped_zone_d}" "$4" "$5" "$6"
+    time_revamped_badge "${time_revamped_zone_y}" "${time_revamped_zone_m}" "${time_revamped_zone_d}" "$4" "$5" "$6" || return
     time_revamped_zone_badge="${TIME_REVAMPED_OUT}"
   fi
   time_revamped_zone_working=1
@@ -889,15 +895,15 @@ time_revamped_value_zones() {
   time_revamped_pattern_time
   time_revamped_value_zones_pattern="${TIME_REVAMPED_PATTERN:-%H:%M}"
   time_revamped_stamp '%Y|%m|%d'
-  IFS='|' read -r time_revamped_value_zones_y time_revamped_value_zones_m time_revamped_value_zones_d <<EOF
+  IFS='|' read -r time_revamped_value_zones_y time_revamped_value_zones_m time_revamped_value_zones_d <<EOF || return
 ${TIME_REVAMPED_OUT}
 EOF
-  time_revamped_value_zones_list=$(time_revamped_words "${TIME_REVAMPED_S_timezones}")
+  time_revamped_value_zones_list=$(time_revamped_words "${TIME_REVAMPED_S_timezones}") || return
   time_revamped_value_zones_text=""
   time_revamped_value_zones_index=0
   while IFS= read -r time_revamped_value_zones_zone; do
     [ -n "${time_revamped_value_zones_zone}" ] || continue
-    time_revamped_zone "${time_revamped_value_zones_pattern}" "${time_revamped_value_zones_index}" "${time_revamped_value_zones_zone}" "${time_revamped_value_zones_y}" "${time_revamped_value_zones_m}" "${time_revamped_value_zones_d}"
+    time_revamped_zone "${time_revamped_value_zones_pattern}" "${time_revamped_value_zones_index}" "${time_revamped_value_zones_zone}" "${time_revamped_value_zones_y}" "${time_revamped_value_zones_m}" "${time_revamped_value_zones_d}" || return
     time_revamped_value_zones_index=$((time_revamped_value_zones_index + 1))
     [ -n "${TIME_REVAMPED_OUT}" ] || continue
     time_revamped_value_zones_text="${time_revamped_value_zones_text:+${time_revamped_value_zones_text}${TIME_REVAMPED_S_zone_separator}}${TIME_REVAMPED_OUT}"
@@ -927,12 +933,12 @@ time_revamped_value() {
 }
 
 time_revamped_show() {
-  time_revamped_value "$1"
+  time_revamped_value "$1" || return
   [ -z "${TIME_REVAMPED_OUT}" ] || printf '%s\n' "${TIME_REVAMPED_OUT}"
 }
 
 time_revamped_status() {
-  time_revamped_load
+  time_revamped_load || return
   time_revamped_show "$1"
 }
 
@@ -982,8 +988,8 @@ time_revamped_clipboard() {
 
 time_revamped_copy() {
   case "$1" in
-  epoch) time_revamped_value epoch ;;
-  *) time_revamped_value iso ;;
+  epoch) time_revamped_value epoch || return ;;
+  *) time_revamped_value iso || return ;;
   esac
   time_revamped_copy_value="${TIME_REVAMPED_OUT}"
   tmux set-buffer -- "${time_revamped_copy_value}" 2>/dev/null || :
@@ -992,7 +998,7 @@ time_revamped_copy() {
 }
 
 time_revamped_toggle() {
-  time_revamped_load
+  time_revamped_load || return
   if [ "${TIME_REVAMPED_S_time_format}" = 12H ]; then
     tmux set-option -gq @time_revamped_time_format 24H 2>/dev/null || :
   else
@@ -1006,7 +1012,7 @@ time_revamped_popup_check() {
 }
 
 time_revamped_calendar() {
-  time_revamped_version
+  time_revamped_version || return
   time_revamped_popup_check
   if [ "${TIME_REVAMPED_POPUP_OK}" != 1 ]; then
     time_revamped_say "tmux ${TIME_REVAMPED_POPUP_SINCE}+ is required for the calendar popup"
@@ -1016,7 +1022,7 @@ time_revamped_calendar() {
 }
 
 time_revamped_menu_rows() {
-  time_revamped_menu_rows_tool=$(time_revamped_tmux_string "${TIME_REVAMPED_TOOL}")
+  time_revamped_menu_rows_tool=$(time_revamped_tmux_string "${TIME_REVAMPED_TOOL}") || return
   printf 'Toggle 12/24h\th\trun-shell "%s toggle-format"\n' "${time_revamped_menu_rows_tool}"
   printf 'Calendar\tc\trun-shell "%s calendar"\n' "${time_revamped_menu_rows_tool}"
   printf 'Copy ISO\ti\trun-shell "%s copy iso"\n' "${time_revamped_menu_rows_tool}"
@@ -1026,8 +1032,8 @@ time_revamped_menu_rows() {
 }
 
 time_revamped_menu() {
-  time_revamped_tools
-  time_revamped_menu_list=$(time_revamped_menu_rows)
+  time_revamped_tools || return
+  time_revamped_menu_list=$(time_revamped_menu_rows) || return
   set -- display-menu -T "${TIME_REVAMPED_TITLE}"
   while IFS="${TIME_REVAMPED_TAB}" read -r time_revamped_menu_label time_revamped_menu_key time_revamped_menu_command; do
     set -- "$@" "${time_revamped_menu_label}" "${time_revamped_menu_key}" "${time_revamped_menu_command}"
@@ -1038,7 +1044,7 @@ EOF
 }
 
 time_revamped_plan_menu() {
-  time_revamped_plan_menu_list=$(time_revamped_menu_rows)
+  time_revamped_plan_menu_list=$(time_revamped_menu_rows) || return
   set -- display-menu -T "${TIME_REVAMPED_TITLE}"
   while IFS="${TIME_REVAMPED_TAB}" read -r time_revamped_plan_menu_label time_revamped_plan_menu_key time_revamped_plan_menu_command; do
     set -- "$@" "${time_revamped_plan_menu_label}" "${time_revamped_plan_menu_key}" "${time_revamped_plan_menu_command}"
@@ -1051,7 +1057,7 @@ EOF
 time_revamped_plan_keys() {
   case "${TIME_REVAMPED_S_menu_key}: ${TIME_REVAMPED_KEYS} " in
   "${TIME_REVAMPED_DEFAULT_MENU_KEY}:"*" ${TIME_REVAMPED_DEFAULT_MENU_KEY} "*) TIME_REVAMPED_SKIPPED="${TIME_REVAMPED_SKIPPED}${TIME_REVAMPED_SKIPPED:+ }${TIME_REVAMPED_DEFAULT_MENU_KEY}" ;;
-  *) time_revamped_plan_menu ;;
+  *) time_revamped_plan_menu || return ;;
   esac
   time_revamped_bind "${TIME_REVAMPED_S_calendar_key}" "Calendar" run-shell "${TIME_REVAMPED_TOOL} calendar"
   time_revamped_bind "${TIME_REVAMPED_S_copy_key}" "Copy the ISO time" run-shell "${TIME_REVAMPED_TOOL} copy iso"
@@ -1102,35 +1108,35 @@ time_revamped_plan_status() {
     time_revamped_plan_status_now=$(tmux show-option -gqv "${time_revamped_plan_status_option}" 2>/dev/null) || time_revamped_plan_status_now=""
     time_revamped_plan_status_all="${time_revamped_plan_status_all} ${time_revamped_plan_status_now}"
     case "${time_revamped_plan_status_now}" in
-    *"#{time"*"}"*) time_revamped_plan_status_new=$(time_revamped_replaced "${time_revamped_plan_status_now}") ;;
+    *"#{time"*"}"*) time_revamped_plan_status_new=$(time_revamped_replaced "${time_revamped_plan_status_now}") || return ;;
     *) continue ;;
     esac
     [ "${time_revamped_plan_status_new}" != "${time_revamped_plan_status_now}" ] || continue
     time_revamped_emit set-option -gq "${time_revamped_plan_status_option}" "${time_revamped_plan_status_new}"
   done
-  time_revamped_plan_status_used=$(time_revamped_used "${time_revamped_plan_status_all}")
+  time_revamped_plan_status_used=$(time_revamped_used "${time_revamped_plan_status_all}") || return
   [ "${time_revamped_plan_status_used}" = "${TIME_REVAMPED_S_published}" ] || time_revamped_emit set-option -gq @time_revamped_published "${time_revamped_plan_status_used}"
   TIME_REVAMPED_S_published="${time_revamped_plan_status_used}"
 }
 
 time_revamped_plan() {
-  time_revamped_load
-  time_revamped_version
+  time_revamped_load || return
+  time_revamped_version || return
   TIME_REVAMPED_NOTES=0
   ! time_revamped_version_ge "${TIME_REVAMPED_TMUX}" "${TIME_REVAMPED_NOTES_SINCE}" || TIME_REVAMPED_NOTES=1
-  time_revamped_tools
-  TIME_REVAMPED_KEYS=$(time_revamped_held)
+  time_revamped_tools || return
+  TIME_REVAMPED_KEYS=$(time_revamped_held) || return
   TIME_REVAMPED_PLAN="" TIME_REVAMPED_SKIPPED=""
-  time_revamped_plan_keys
+  time_revamped_plan_keys || return
   time_revamped_plan_status
 }
 
 time_revamped_apply() {
-  time_revamped_plan
+  time_revamped_plan || return
   time_revamped_apply_status=0
   time_revamped_deliver || time_revamped_apply_status=1
   if [ "${TIME_REVAMPED_S_render}" = options ]; then
-    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/time-revamped"
+    revamped_ticker_start "${REVAMPED_LIB%/lib}/bin/time-revamped" || return
   else
     tmux set-option -gqu @time_revamped_ticker_pid 2>/dev/null || :
   fi

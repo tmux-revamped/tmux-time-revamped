@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/helpers.bash"
 
 EPOCH_OCT_16=1792161000
-EPOCH_OCT_17=1792247400
-EPOCH_OCT_30=1793361600
-EPOCH_MAR_07=1772884800
+export EPOCH_OCT_17=1792247400
+export EPOCH_OCT_30=1793361600
+export EPOCH_MAR_07=1772884800
 
 setup() {
   harness_setup
@@ -72,35 +71,35 @@ fake_date() {
   probe=$(/bin/date -d @0 +%s 2>/dev/null) || probe=""
   [[ "${probe}" == 0 ]] && gnu=1
   quiet date 'mode='"$1"'
-real_gnu='"${gnu}"'
+real_gnu='"${gnu}
 at() {
-  stamp=$1
+  stamp=\$1
   shift
-  if [ "${real_gnu}" = 1 ]; then
-    exec /bin/date -d "@${stamp}" "$@"
+  if [ \"\${real_gnu}\" = 1 ]; then
+    exec /bin/date -d \"@\${stamp}\" \"\$@\"
   fi
-  exec /bin/date -r "${stamp}" "$@"
+  exec /bin/date -r \"\${stamp}\" \"\$@\"
 }
-case "${1:-}" in
+case \"\${1:-}\" in
 -d)
-  [ "${mode}" = gnu ] || exit 1
-  stamp=${2#@}
-  ! grep -qx "${stamp}" "'"${FAKE}"'/fail" 2>/dev/null || exit 1
+  [ \"\${mode}\" = gnu ] || exit 1
+  stamp=\${2#@}
+  ! grep -qx \"\${stamp}\" \"${FAKE}/fail\" 2>/dev/null || exit 1
   shift 2
-  at "${stamp}" "$@"
+  at \"\${stamp}\" \"\$@\"
   ;;
 -r)
-  [ "${mode}" = bsd ] || exit 1
-  stamp=$2
-  ! grep -qx "${stamp}" "'"${FAKE}"'/fail" 2>/dev/null || exit 1
+  [ \"\${mode}\" = bsd ] || exit 1
+  stamp=\$2
+  ! grep -qx \"\${stamp}\" \"${FAKE}/fail\" 2>/dev/null || exit 1
   shift 2
-  at "${stamp}" "$@"
+  at \"\${stamp}\" \"\$@\"
   ;;
 *)
-  read -r stamp <"'"${FAKE}"'/now"
-  at "${stamp}" "$@"
+  read -r stamp <\"${FAKE}/now\"
+  at \"\${stamp}\" \"\$@\"
   ;;
-esac'
+esac"
 }
 
 macos() {
@@ -205,8 +204,9 @@ sent() {
 }
 
 tool() {
-  # shellcheck disable=SC2086
-  run ${REVAMPED_TEST_SHELL:-sh} "${REVAMPED_TESTS_DIR}/../bin/time-revamped" "$@"
+  local -a shell
+  read -r -a shell <<<"${REVAMPED_TEST_SHELL:-sh}"
+  run "${shell[@]}" "${REVAMPED_TESTS_DIR}/../bin/time-revamped" "$@"
 }
 
 tool_path() {
@@ -219,9 +219,9 @@ bin_path() {
 
 has_line() {
   local line
-  for line in "${lines[@]}"; do
+  while IFS= read -r line; do
     [[ "${line}" == "$1" ]] && return 0
-  done
+  done <<<"${output?}"
   return 1
 }
 

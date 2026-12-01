@@ -181,7 +181,7 @@ Every option is also a command option with dashes, such as `--timezones 'Asia/To
 | `@time_revamped_zone_labels` | empty | comma-separated labels matched to the zones by position |
 | `@time_revamped_zone_separator` | a space | text between world-clock entries |
 | `@time_revamped_weekend_override` | `1` | `0` keeps the time-of-day color and icon on weekends |
-| `@time_revamped_local_label` | empty | fixed label for `#{time_local}` |
+| `@time_revamped_local_label` | empty | fixed label for `#{time_local}`; `off` prints none |
 | `@time_revamped_local_source` | `timezone` | `timezone` or `geoip` |
 | `@time_revamped_geoip_endpoint` | `https://ipinfo.io/city` | URL returning a plain-text city or JSON with a `city` field |
 | `@time_revamped_geoip_interval` | `30` | minutes between geoip requests |
@@ -202,12 +202,12 @@ Every option is also a command option with dashes, such as `--timezones 'Asia/To
 | `@time_revamped_primary` | empty | zero-based index of the zone to highlight |
 | `@time_revamped_primary_style` | `#[bold]` | style for the primary zone. `none` turns it off |
 | `@time_revamped_countdown_target` | empty | target for `#{time_until}` |
-| `@time_revamped_countdown_label` | empty | text before the countdown |
+| `@time_revamped_countdown_label` | empty | text before the countdown; `off` prints none |
 | `@time_revamped_countdown_done` | `now` | text once the target has passed |
 | `@time_revamped_dst_zone` | empty | zone watched by `#{time_dst}`. Empty means local |
 | `@time_revamped_dst_horizon` | `14` | days ahead to look for a clock change |
-| `@time_revamped_dst_label` | `DST` | text before the day count |
-| `@time_revamped_overlap_label` | `overlap` | text before the overlap window |
+| `@time_revamped_dst_label` | `DST` | text before the day count; `off` prints none |
+| `@time_revamped_overlap_label` | `overlap` | text before the overlap window; `off` prints none |
 | `@time_revamped_overlap_none` | `no overlap` | text when no hour is shared |
 | `@time_revamped_render` | `jobs` | `options` turns on render mode; any other value means `jobs` |
 | `@time_revamped_interval` | `minute` | render-mode cadence: `minute`, or a number of seconds. Anything else falls back to `status-interval`, then 5 seconds |

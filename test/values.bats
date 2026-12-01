@@ -1,5 +1,4 @@
 #!/usr/bin/env bats
-# shellcheck disable=SC2016,SC2030,SC2031,SC2034,SC2154
 
 # shellcheck source=test/time_helpers.bash
 source "${BATS_TEST_DIRNAME:-.}/time_helpers.bash"
@@ -144,10 +143,10 @@ at_hour() {
 
 @test "iso - ends in the offset with a colon" {
   # Arrange
-  export TZ=Asia/Kolkata
+  local tz=Asia/Kolkata
 
   # Act
-  reading iso
+  TZ="${tz}" reading iso
 
   # Assert
   [[ "${output}" == 2026-10-16T20:00:00+05:30 ]]
@@ -168,13 +167,13 @@ at_hour() {
   # Arrange
   reading offset
   local zero="${output}"
-  export TZ=America/New_York
-  reading offset
+  local tz=America/New_York
+  TZ="${tz}" reading offset
   local west="${output}"
-  export TZ=Asia/Kolkata
+  local tz=Asia/Kolkata
 
   # Act
-  reading offset
+  TZ="${tz}" reading offset
 
   # Assert
   [[ "${zero}" == UTC && "${west}" == UTC-04:00 && "${output}" == UTC+05:30 ]]
@@ -274,6 +273,18 @@ at_hour() {
 
   # Assert
   [[ "${output}" == "Launch 9h 30m" ]]
+}
+
+@test "until - a countdown label set to off prints no label" {
+  # Arrange
+  option countdown_target 2026-10-17
+  option countdown_label off
+
+  # Act
+  reading until
+
+  # Assert
+  [[ "${output}" == "9h 30m" ]]
 }
 
 @test "until - a target in the past prints the done text" {
@@ -728,10 +739,10 @@ at_hour() {
   # Arrange
   option timezones "Europe/London, Asia/Tokyo"
   option zone_labels "LDN, TYO"
-  quiet date 'case "${TZ:-}" in
+  quiet date "case \"\${TZ:-}\" in
 Europe/London) exit 1 ;;
-*) printf "9|%s|JST|1|2026|10|16\n" "11:11" ;;
-esac'
+*) printf \"9|%s|JST|1|2026|10|16\\n\" \"11:11\" ;;
+esac"
 
   # Act
   reading zones
@@ -742,10 +753,10 @@ esac'
 
 @test "local - names the city from TZ and is coloured by the hour" {
   # Arrange
-  export TZ=America/Sao_Paulo
+  local tz=America/Sao_Paulo
 
   # Act
-  reading local
+  TZ="${tz}" reading local
 
   # Assert
   [[ "${output}" == "#[fg=yellow]Sao Paulo 11:30#[default]" ]]
@@ -760,6 +771,17 @@ esac'
 
   # Assert
   [[ "${output}" == "#[fg=cyan]Home 14:30#[default]" ]]
+}
+
+@test "local - local_label set to off prints the time with no label" {
+  # Arrange
+  option local_label off
+
+  # Act
+  reading local
+
+  # Assert
+  [[ "${output}" == "#[fg=cyan]14:30#[default]" ]]
 }
 
 @test "local - without TZ the city comes from the localtime link" {
@@ -781,7 +803,7 @@ esac'
   reading local 'unset TZ; '
 
   # Assert
-  [[ "${output}" =~ ^\#\[fg=[a-z]+\]\ [0-9:]{5}\#\[default\]$ ]]
+  [[ "${output}" =~ ^\#\[fg=[a-z]+\][0-9:]{5}\#\[default\]$ ]]
 }
 
 @test "local - a missing localtime link leaves the label empty" {
@@ -792,7 +814,7 @@ esac'
   reading local 'unset TZ; '
 
   # Assert
-  [[ "${output}" =~ ^\#\[fg=[a-z]+\]\ [0-9:]{5}\#\[default\]$ ]]
+  [[ "${output}" =~ ^\#\[fg=[a-z]+\][0-9:]{5}\#\[default\]$ ]]
 }
 
 @test "local - the weekend colour and 12H apply to the local clock" {
@@ -1044,6 +1066,19 @@ esac'
   [[ -z "${short}" && "${output}" == "Clocks in 2d" ]]
 }
 
+@test "dst - a dst label set to off prints the days alone" {
+  # Arrange
+  now "${EPOCH_OCT_30}"
+  option dst_zone America/New_York
+  option dst_label off
+
+  # Act
+  reading dst
+
+  # Assert
+  [[ "${output}" == "in 2d" ]]
+}
+
 @test "dst - a horizon that is no number means 14 days" {
   # Arrange
   now "${EPOCH_OCT_30}"
@@ -1060,10 +1095,10 @@ esac'
 @test "dst - without a watched zone it watches the local one" {
   # Arrange
   now "${EPOCH_OCT_30}"
-  export TZ=America/New_York
+  local tz=America/New_York
 
   # Act
-  reading dst
+  TZ="${tz}" reading dst
 
   # Assert
   [[ "${output}" == "DST in 2d" ]]
@@ -1123,10 +1158,10 @@ esac'
   # Arrange
   fake_date bsd
   now "${EPOCH_OCT_30}"
-  export TZ=America/New_York
+  local tz=America/New_York
 
   # Act
-  reading dst
+  TZ="${tz}" reading dst
 
   # Assert
   [[ "${output}" == "DST in 2d" ]]
@@ -1171,6 +1206,18 @@ esac'
   [[ "${plain}" == "overlap no overlap" && "${output}" == "Meet none" ]]
 }
 
+@test "overlap - an overlap label set to off prints the window alone" {
+  # Arrange
+  option timezones "America/New_York, Asia/Tokyo"
+  option overlap_label off
+
+  # Act
+  reading overlap
+
+  # Assert
+  [[ "${output}" == "no overlap" ]]
+}
+
 @test "overlap - a window that crosses midnight is named with its start and end" {
   # Arrange
   option timezones "Pacific/Honolulu, Pacific/Auckland"
@@ -1200,10 +1247,10 @@ esac'
   option timezones "America/New_York, Europe/London"
   option work_start 9
   option work_end 21
-  export TZ=America/Sao_Paulo
+  local tz=America/Sao_Paulo
 
   # Act
-  reading overlap
+  TZ="${tz}" reading overlap
 
   # Assert
   [[ "${output}" == "overlap 10:00-17:00" ]]
@@ -1285,7 +1332,7 @@ esac'
   local until="${output}"
   reading elapsed
   local elapsed="${output}"
-  local comma='exec 2>/dev/null; LC_ALL=pt_BR.UTF-8; export LC_ALL; '
+  local comma='LC_ALL=pt_BR.UTF-8; export LC_ALL; '
   reading zones "${comma}"
   local zones_comma="${output}"
   reading until "${comma}"
@@ -1306,7 +1353,7 @@ esac'
   option timezones "America/New_York, Europe/London"
 
   # Act
-  lib_run time 'time_revamped_load; time_revamped_value overlap; printf "%s\n" "${TIME_REVAMPED_OUT}"'
+  lib_run time "time_revamped_load; time_revamped_value overlap; printf \"%s\\n\" \"\${TIME_REVAMPED_OUT}\""
 
   # Assert
   [[ "${output}" == "overlap 13:00-16:00" ]]

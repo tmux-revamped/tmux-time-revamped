@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2034
 
 [ -n "${TIME_REVAMPED_STATE_LOADED:-}" ] && return 0
 TIME_REVAMPED_STATE_LOADED=1
@@ -102,7 +101,6 @@ TIME_REVAMPED_S_dst_label='DST'
 TIME_REVAMPED_S_overlap_label='overlap'
 TIME_REVAMPED_S_overlap_none='no overlap'
 TIME_REVAMPED_S_render='jobs'
-TIME_REVAMPED_S_interval='minute'
 TIME_REVAMPED_S_mark_epoch=''
 TIME_REVAMPED_S_geoip_city=''
 TIME_REVAMPED_S_geoip_city_ts=''
@@ -120,12 +118,11 @@ TIME_REVAMPED_GEOIP_TIMEOUT=3
 TIME_REVAMPED_GEOIP_MAX_CITY=64
 TIME_REVAMPED_POPUP_SINCE=3.2
 TIME_REVAMPED_NOTES_SINCE=3.1
-TIME_REVAMPED_ZONEINFO=${REVAMPED_TEST_ZONEINFO:-/usr/share/zoneinfo}
+TIME_REVAMPED_ZONEINFO="${REVAMPED_TEST_ZONEINFO:-/usr/share/zoneinfo}"
 TIME_REVAMPED_TITLE='time-revamped'
 TIME_REVAMPED_EMPTY='time-revamped-empty-argument'
 TIME_REVAMPED_TAB='	'
-# shellcheck disable=SC2016
-TIME_REVAMPED_CALENDAR='cal; printf "\npress any key to close"; state=$(stty -g); stty -icanon -echo min 1 time 0; dd bs=1 count=1 >/dev/null 2>&1; stty "${state}"'
+TIME_REVAMPED_CALENDAR="cal; printf \"\\npress any key to close\"; state=\$(stty -g); stty -icanon -echo min 1 time 0; dd bs=1 count=1 >/dev/null 2>&1; stty \"\${state}\""
 TIME_REVAMPED_TMUX=''
 TIME_REVAMPED_NOTES=0
 TIME_REVAMPED_TOOL=''

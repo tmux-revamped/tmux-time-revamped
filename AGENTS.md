@@ -42,6 +42,7 @@ Guidance for anyone, human or agent, changing tmux-time-revamped. What it is and
 - Countdowns, the stopwatch and relative days are integer arithmetic in the shell. The countdown target is read as `YYYY-MM-DD`, with `HH:MM` or `HH:MM:SS` after a space or a `T`, in the local zone.
 - The period of an hour is night from 22 to 04, morning to 11, day to 13, afternoon to 17 and evening after that, and the weekend replaces it on Saturday and Sunday. The icon periods split morning at 08 and evening at 20 into sunrise, morning, sunset and evening.
 - The overlap window is the longest run of UTC hours in which every zone is inside `@time_revamped_work_start` to `@time_revamped_work_end`, wrapping across midnight, printed in the local zone as `HH:00-HH:00`; all 24 hours shared print the same hour twice.
+- A label setting set to `off` prints no label: the local clock, the countdown, the clock change and the overlap then print their value alone.
 - The local place name is the label setting, else the geoip city when the source is `geoip`, `curl` exists and the city is known, else the city of `TZ` or of the `/etc/localtime` link. A request runs in the background in `jobs` mode and in the daemon's own shell in `options` mode, times out after 3 seconds and keeps the last city when it fails. A city is kept only when it holds at most 64 characters of letters, digits, spaces, UTF-8 characters and `. , ' -`.
 
 ## Release

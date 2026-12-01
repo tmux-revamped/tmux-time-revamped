@@ -181,7 +181,7 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_zone_labels` | 空 | 以逗号分隔、按顺序对应各时区的标签 |
 | `@time_revamped_zone_separator` | 一个空格 | 世界时钟各项之间的文本 |
 | `@time_revamped_weekend_override` | `1` | 设为 `0` 时周末也保留时段颜色和图标 |
-| `@time_revamped_local_label` | 空 | `#{time_local}` 的固定标签 |
+| `@time_revamped_local_label` | 空 | `#{time_local}` 的固定标签；设为 `off` 则不显示 |
 | `@time_revamped_local_source` | `timezone` | `timezone` 或 `geoip` |
 | `@time_revamped_geoip_endpoint` | `https://ipinfo.io/city` | 返回纯文本城市名或带 `city` 字段的 JSON 的 URL |
 | `@time_revamped_geoip_interval` | `30` | geoip 请求间隔，单位为分钟 |
@@ -202,12 +202,12 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_primary` | 空 | 要突出显示的时区，从零开始编号 |
 | `@time_revamped_primary_style` | `#[bold]` | 主时区的样式。`none` 表示关闭 |
 | `@time_revamped_countdown_target` | 空 | `#{time_until}` 的目标时间 |
-| `@time_revamped_countdown_label` | 空 | 倒计时前的文本 |
+| `@time_revamped_countdown_label` | 空 | 倒计时前的文本；设为 `off` 则不显示 |
 | `@time_revamped_countdown_done` | `now` | 目标过去后显示的文本 |
 | `@time_revamped_dst_zone` | 空 | `#{time_dst}` 监视的时区。空表示本地时区 |
 | `@time_revamped_dst_horizon` | `14` | 向前查找时钟调整的天数 |
-| `@time_revamped_dst_label` | `DST` | 天数前的文本 |
-| `@time_revamped_overlap_label` | `overlap` | 重叠时段前的文本 |
+| `@time_revamped_dst_label` | `DST` | 天数前的文本；设为 `off` 则不显示 |
+| `@time_revamped_overlap_label` | `overlap` | 重叠时段前的文本；设为 `off` 则不显示 |
 | `@time_revamped_overlap_none` | `no overlap` | 没有共同时段时的文本 |
 | `@time_revamped_render` | `jobs` | `options` 开启渲染模式；其他任何值都表示 `jobs` |
 | `@time_revamped_interval` | `minute` | 渲染模式的节奏：`minute` 或秒数。其他值依次回退到 `status-interval`，再到 5 秒 |
