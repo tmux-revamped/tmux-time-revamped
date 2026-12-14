@@ -187,7 +187,8 @@ time_revamped_job_quote() {
 }
 
 time_revamped_carried() {
-  time_revamped_carried_set=$(env | sed -n 's/^TIME_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
+  time_revamped_carried_env=$(env) || time_revamped_carried_env=""
+  time_revamped_carried_set=$(printf '%s\n' "${time_revamped_carried_env}" | sed -n 's/^TIME_REVAMPED_\([A-Z_]*\)=\(.*\)$/\1 \2/p') || return
   [ -n "${time_revamped_carried_set}" ] || return 0
   printf '%s\n' "${time_revamped_carried_set}" | TIME_REVAMPED_WANTED="${TIME_REVAMPED_CARRIED}" awk '
     BEGIN { count = split(ENVIRON["TIME_REVAMPED_WANTED"], name, " "); for (i = 1; i <= count; i++) { wanted[toupper(name[i])] = i } }
@@ -222,7 +223,8 @@ EOF
 }
 
 time_revamped_held() {
-  tmux list-keys -T prefix 2>/dev/null | awk '
+  time_revamped_held_keys=$(tmux list-keys -T prefix 2>/dev/null) || time_revamped_held_keys=""
+  printf '%s' "${time_revamped_held_keys}" | awk '
     {
       at = 2
       if ($at == "-r") { at++ }
@@ -769,7 +771,10 @@ time_revamped_geoip_city() {
   TIME_REVAMPED_OUT=""
   case "$1" in
   *'"city"'*) time_revamped_geoip_city_name=$(printf '%s' "$1" | sed -n 's/.*"city"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p') || return ;;
-  *) time_revamped_geoip_city_name=$(printf '%s\n' "$1" | sed -n 1p | tr -d '\r') || return ;;
+  *)
+    time_revamped_geoip_city_first=$(printf '%s\n' "$1" | sed -n 1p) || return
+    time_revamped_geoip_city_name=$(printf '%s\n' "${time_revamped_geoip_city_first}" | tr -d '\r') || return
+    ;;
   esac
   [ -n "${time_revamped_geoip_city_name}" ] || return 0
   revamped_publish_count "${time_revamped_geoip_city_name}"

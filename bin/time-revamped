@@ -9,7 +9,8 @@ case "${time_revamped_self}" in
 esac
 time_revamped_lib="$(cd "${time_revamped_self%/*}/../lib" && pwd)" || exit 1
 
-for time_revamped_inherited in $(env | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(TIME_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
+time_revamped_env=$(env) || exit 1
+for time_revamped_inherited in $(printf '%s\n' "${time_revamped_env}" | sed -n -e 's/^\(REVAMPED_[A-Za-z0-9_]*\)=.*/\1/p' -e 's/^\(TIME_REVAMPED_[A-Za-z0-9_]*_LOADED\)=.*/\1/p'); do
   case "${time_revamped_inherited}" in
   REVAMPED_TEST_*) continue ;;
   *) unset "${time_revamped_inherited}" ;;
@@ -416,7 +417,8 @@ time_revamped_option() {
 }
 
 time_revamped_check_values() {
-  env | TIME_REVAMPED_ROWS="${TIME_REVAMPED_KINDS}" awk -F '=' '
+  time_revamped_check_values_env=$(env) || time_revamped_check_values_env=""
+  printf '%s\n' "${time_revamped_check_values_env}" | TIME_REVAMPED_ROWS="${TIME_REVAMPED_KINDS}" awk -F '=' '
     BEGIN {
       count = split(ENVIRON["TIME_REVAMPED_ROWS"], rows, "\n")
       for (i = 1; i <= count; i++) {
