@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-time-revamped</h1>
 
-# tmux-time-revamped
+<div align="center">
 
 <strong>Local and world clocks for the tmux status bar, colored by time of day, with countdowns and a DST warning.</strong>
 
@@ -50,7 +50,7 @@ Read. It is 2026-11-19T13:02:54-05:00.
 ### Prerequisites
 
 | Tool | Version | Used for |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 or later | the family floor, and the calendar popup |
 | `date` and the timezone database | system | every clock, with GNU, uutils, BusyBox or BSD `date` |
 | `cal` | system | the calendar popup |
@@ -94,7 +94,7 @@ Set `status-left` or `status-right` before the plugin loads. The plugin replaces
 The plugin replaces placeholders in `status-left` and `status-right` with the local date and time, any number of world clocks, and a few developer and calendar fields. Each world clock is colored by the hour at that place, so you can see at a glance who is in their morning and who is asleep.
 
 | Placeholder | Output |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{time}` | local date and time, such as `2026-10-16 14:30` |
 | `#{time_date}` | local date only |
 | `#{time_clock}` | local time only |
@@ -126,7 +126,7 @@ Each world clock carries its own color: morning, day, afternoon, evening, night,
 ### World clock decorations
 
 | Setting | Effect |
-|:--------|:-------|
+| :-------- | :------- |
 | `@time_revamped_compact '1'` | short city labels instead of zone abbreviations: `NY` for `America/New_York`, `Tok` for `Asia/Tokyo` |
 | `@time_revamped_zone_labels 'NYC, LDN, TYO'` | your own labels, matched to the zones by position |
 | `@time_revamped_relative_day '1'` | a `+1d` or `-1d` badge on a zone that is on another calendar day |
@@ -152,7 +152,7 @@ set -g @time_revamped_render 'options'
 ```
 
 | Command | What it does |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `time-revamped apply` | Binds the keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `time-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
 | `time-revamped status NAME` | Prints one placeholder, such as `zones`, `iso` or `until`; the status line runs it |
@@ -173,7 +173,7 @@ set -g @time_revamped_render 'options'
 Every option is also a command option with dashes, such as `--timezones 'Asia/Tokyo'`, and an environment variable, such as `TIME_REVAMPED_TIMEZONES`; the command line wins over the environment, and the environment over the tmux option. An empty tmux option means its default. `doctor` names any setting that holds a value the plugin does not know. One given to `apply` rides on every key and every status call.
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@time_revamped_date_format` | `YMD` | `YMD`, `MD`, `DM`, `MDY`, `DMY` or `hide` |
 | `@time_revamped_time_format` | `24H` | `24H`, `12H` or `hide`, for the local clock and every world clock |
 | `@time_revamped_timezones` | empty | timezone names separated by commas or spaces |
@@ -278,7 +278,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 The plugin manages these options itself. Do not set them.
 
 | Option | Holds |
-|:-------|:------|
+| :------- | :------ |
 | `@time_revamped_mark_epoch` | unix time of the last stopwatch mark |
 | `@time_revamped_published` | the placeholders the status line uses, recorded at load so render mode publishes only those |
 | `@time_revamped_out_<name>` | each rendered value in render mode |
@@ -288,7 +288,7 @@ The plugin manages these options itself. Do not set them.
 ## Key bindings
 
 | Key | Option | Action |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `prefix + M-t` | `@time_revamped_menu_key` | opens the world clock menu |
 | unbound | `@time_revamped_calendar_key` | the calendar popup |
 | unbound | `@time_revamped_copy_key` | copies the ISO time |
@@ -436,19 +436,19 @@ The recordings run the real plugin and tmux. Small scripts stand in for `date`, 
 The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | Shell | Status |
-|:------|:-------|
+| :------ | :------- |
 | `dash`, `/bin/sh` on macOS | Supported |
 | `bash` 3.2 and 5.x, the system's `zsh` and Homebrew's | Supported |
 
 | System | Status |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | shfmt `-i 2` on every script |
 | `make lint` | shfmt, ShellCheck, mandoc, yamllint and actionlint, at zero findings |
 | `make test` | The bats suites under the system `sh` |
@@ -475,7 +475,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |

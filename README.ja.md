@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-time-revamped</h1>
 
-# tmux-time-revamped
+<div align="center">
 
 <strong>tmux のステータスバーにローカル時計と世界時計を表示します。時間帯で色分けし、カウントダウンと夏時間の警告も出せます。</strong>
 
@@ -50,7 +50,7 @@ Read. It is 2026-11-19T13:02:54-05:00.
 ### 前提条件
 
 | ツール | バージョン | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 以降 | ファミリーの下限、およびカレンダーのポップアップ |
 | `date` とタイムゾーンデータベース | システム | すべての時計。GNU、uutils、BusyBox、BSD の `date` に対応 |
 | `cal` | システム | カレンダーのポップアップ |
@@ -94,7 +94,7 @@ run-shell ~/.tmux/plugins/tmux-time-revamped/time-revamped.tmux
 このプラグインは、`status-left`と`status-right`のプレースホルダーを、ローカルの日付と時刻、任意の数の世界時計、開発やカレンダー向けのいくつかの項目に置き換えます。世界時計はそれぞれ現地の時刻に応じて色が付くので、誰が朝で誰が寝ている時間かが一目で分かります。
 
 | プレースホルダー | 出力 |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{time}` | ローカルの日付と時刻。例: `2026-10-16 14:30` |
 | `#{time_date}` | ローカルの日付のみ |
 | `#{time_clock}` | ローカルの時刻のみ |
@@ -126,7 +126,7 @@ set -g status-right '#{time} #{time_zones}'
 ### 世界時計の装飾
 
 | 設定 | 効果 |
-|:--------|:-------|
+| :-------- | :------- |
 | `@time_revamped_compact '1'` | ゾーンの略称の代わりに短い都市名。`America/New_York`は`NY`、`Asia/Tokyo`は`Tok` |
 | `@time_revamped_zone_labels 'NYC, LDN, TYO'` | 自分で付けたラベル。順番でゾーンに対応します |
 | `@time_revamped_relative_day '1'` | 日付が異なるゾーンに`+1d`か`-1d`のバッジ |
@@ -152,7 +152,7 @@ set -g @time_revamped_render 'options'
 ```
 
 | コマンド | 内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `time-revamped apply` | キーを割り当て、プレースホルダーを今すぐ置き換えます。エントリーポイントが tmux の読み込み時に実行します |
 | `time-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
 | `time-revamped status NAME` | `zones`、`iso`、`until` などプレースホルダーを 1 つ出力します。ステータスラインが実行します |
@@ -173,7 +173,7 @@ set -g @time_revamped_render 'options'
 すべてのオプションは、ダッシュ付きのコマンドオプション（例: `--timezones 'Asia/Tokyo'`）と、環境変数（例: `TIME_REVAMPED_TIMEZONES`）でも指定できます。優先順位はコマンドライン、環境変数、tmux オプションの順です。空の tmux オプションは既定値を意味します。`doctor` は、プラグインが知らない値を持つ設定を示します。`apply` に渡した設定は、すべてのキーとステータス呼び出しに引き継がれます。
 
 | オプション | 既定値 | 意味 |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@time_revamped_date_format` | `YMD` | `YMD`、`MD`、`DM`、`MDY`、`DMY`、`hide` |
 | `@time_revamped_time_format` | `24H` | `24H`、`12H`、`hide`。ローカル時計とすべての世界時計に適用 |
 | `@time_revamped_timezones` | 空 | カンマか空白で区切ったタイムゾーン名 |
@@ -278,7 +278,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 これらのオプションはプラグインが管理します。設定しないでください。
 
 | オプション | 保持する内容 |
-|:-------|:------|
+| :------- | :------ |
 | `@time_revamped_mark_epoch` | 最後のストップウォッチのマークのUNIX時間 |
 | `@time_revamped_published` | ステータスラインで使うプレースホルダー。レンダーモードがそれだけを公開するよう、読み込み時に記録します |
 | `@time_revamped_out_<name>` | レンダーモードで描画した各値 |
@@ -288,7 +288,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 ## キーバインド
 
 | キー | オプション | 動作 |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `prefix + M-t` | `@time_revamped_menu_key` | 世界時計メニューを開く |
 | 割り当てなし | `@time_revamped_calendar_key` | カレンダーのポップアップ |
 | 割り当てなし | `@time_revamped_copy_key` | ISO 形式の時刻をコピー |
@@ -436,19 +436,19 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 このプラグインは POSIX `sh` です。CI は下の各行ですべてのスイートを実行します。
 
 | シェル | 状態 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS の `/bin/sh` | 対応 |
 | `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
 
 | システム | 状態 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon と Intel の Tahoe。標準のツール、Homebrew の GNU ツール、Homebrew の uutils |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox |
 
 ## 開発
 
 | コマンド | 実行するもの |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | すべてのスクリプトに shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint。指摘は 0 件 |
 | `make test` | システムの `sh` での bats スイート |
@@ -475,7 +475,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

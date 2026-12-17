@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-time-revamped. What it is and
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`time-revamped.tmux`](time-revamped.tmux) | The entry point TPM runs: it runs `bin/time-revamped apply` |
 | [`bin/time-revamped`](bin/time-revamped) | The command: `apply`, `list`, `status`, `card`, `menu`, `calendar`, `copy`, `mark`, `toggle-format`, `daemon`, `doctor`, `version`, `help` and the start menu. Every command a key or a status job runs works without loading the interface modules |
 | [`lib/time.sh`](lib/time.sh) | Reading the settings, every clock and figure, the colours and icons, the geoip place label, the publisher's tick, the menu, the calendar popup and the binding |

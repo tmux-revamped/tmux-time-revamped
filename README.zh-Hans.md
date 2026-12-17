@@ -1,6 +1,6 @@
-<div align="center">
+<h1 align="center">tmux-time-revamped</h1>
 
-# tmux-time-revamped
+<div align="center">
 
 <strong>在 tmux 状态栏显示本地时钟和世界时钟，按时间段着色，并带有倒计时和夏令时提醒。</strong>
 
@@ -50,7 +50,7 @@ Read. It is 2026-11-19T13:02:54-05:00.
 ### 前提条件
 
 | 工具 | 版本 | 用途 |
-|:-----|:--------|:---------|
+| :----- | :-------- | :--------- |
 | tmux | 3.2 或更高 | 家族的最低版本，以及日历弹窗 |
 | `date` 与时区数据库 | 系统自带 | 所有时钟，支持 GNU、uutils、BusyBox 和 BSD 的 `date` |
 | `cal` | 系统自带 | 日历弹窗 |
@@ -94,7 +94,7 @@ run-shell ~/.tmux/plugins/tmux-time-revamped/time-revamped.tmux
 本插件把 `status-left` 和 `status-right` 中的占位符替换为本地日期和时间、任意数量的世界时钟，以及一些面向开发和日历的字段。每个世界时钟按当地的钟点着色，一眼就能看出谁在上午、谁在睡觉。
 
 | 占位符 | 输出 |
-|:------------|:-------|
+| :------------ | :------- |
 | `#{time}` | 本地日期和时间，例如 `2026-10-16 14:30` |
 | `#{time_date}` | 仅本地日期 |
 | `#{time_clock}` | 仅本地时间 |
@@ -126,7 +126,7 @@ set -g status-right '#{time} #{time_zones}'
 ### 世界时钟装饰
 
 | 设置 | 效果 |
-|:--------|:-------|
+| :-------- | :------- |
 | `@time_revamped_compact '1'` | 用简短城市名代替时区缩写：`America/New_York` 为 `NY`，`Asia/Tokyo` 为 `Tok` |
 | `@time_revamped_zone_labels 'NYC, LDN, TYO'` | 自定义标签，按顺序对应各时区 |
 | `@time_revamped_relative_day '1'` | 在处于另一个日期的时区旁显示 `+1d` 或 `-1d` 标记 |
@@ -152,7 +152,7 @@ set -g @time_revamped_render 'options'
 ```
 
 | 命令 | 作用 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `time-revamped apply` | 立即绑定按键并替换占位符；入口脚本在 tmux 加载插件时运行它 |
 | `time-revamped list` | 打印 `apply` 将发送的每条命令，不做任何更改；`--json` 输出一个对象 |
 | `time-revamped status NAME` | 打印一个占位符，例如 `zones`、`iso` 或 `until`；状态栏运行它 |
@@ -173,7 +173,7 @@ set -g @time_revamped_render 'options'
 每个选项也可以用带短横线的命令行选项指定，例如 `--timezones 'Asia/Tokyo'`，也可以用环境变量指定，例如 `TIME_REVAMPED_TIMEZONES`；命令行优先于环境变量，环境变量优先于 tmux 选项。空的 tmux 选项表示使用默认值。`doctor` 会指出持有插件不认识的值的设置。传给 `apply` 的设置会带到每个按键和每次状态调用上。
 
 | 选项 | 默认值 | 含义 |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@time_revamped_date_format` | `YMD` | `YMD`、`MD`、`DM`、`MDY`、`DMY` 或 `hide` |
 | `@time_revamped_time_format` | `24H` | `24H`、`12H` 或 `hide`，作用于本地时钟和所有世界时钟 |
 | `@time_revamped_timezones` | 空 | 以逗号或空格分隔的时区名称 |
@@ -278,7 +278,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 这些选项由插件自行管理，请勿设置。
 
 | 选项 | 保存内容 |
-|:-------|:------|
+| :------- | :------ |
 | `@time_revamped_mark_epoch` | 最后一次秒表标记的 Unix 时间 |
 | `@time_revamped_published` | 状态栏用到的占位符，在加载时记录，使渲染模式只发布这些 |
 | `@time_revamped_out_<name>` | 渲染模式下渲染出的每个值 |
@@ -288,7 +288,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 ## 快捷键
 
 | 按键 | 选项 | 动作 |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `prefix + M-t` | `@time_revamped_menu_key` | 打开世界时钟菜单 |
 | 未绑定 | `@time_revamped_calendar_key` | 日历弹窗 |
 | 未绑定 | `@time_revamped_copy_key` | 复制 ISO 时间 |
@@ -436,19 +436,19 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 本插件是 POSIX `sh`。CI 在下面每一行上运行全部测试套件。
 
 | Shell | 状态 |
-|:------|:-------|
+| :------ | :------- |
 | `dash`、macOS 上的 `/bin/sh` | 支持 |
 | `bash` 3.2 和 5.x、系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
 
 | 系统 | 状态 |
-|:-------|:-------|
+| :------- | :------- |
 | macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系统自带工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make fmt` | 对每个脚本运行 shfmt `-i 2` |
 | `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零问题 |
 | `make test` | 在系统 `sh` 下运行 bats 测试套件 |
@@ -475,7 +475,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |
