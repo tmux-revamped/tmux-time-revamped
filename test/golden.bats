@@ -117,6 +117,7 @@ steady() {
 @test "golden - list" {
   # Arrange
   local flow=list
+  tmux set-option -gq @revamped_breakpoints off
   tmux set-option -gq status-right '#{time} #{time_zones}'
 
   # Act

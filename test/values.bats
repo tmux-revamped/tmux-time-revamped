@@ -9,6 +9,10 @@ at_hour() {
   now $((MIDNIGHT + $1 * 3600))
 }
 
+formed() {
+  reading "$1" "TIME_REVAMPED_FORM=$2; "
+}
+
 @test "date - the default is year, month and day" {
   # Arrange
   local expected=2026-10-16
@@ -421,10 +425,10 @@ at_hour() {
   [[ "${output}" == "#[fg=yellow]EDT 10:30#[default] | #[fg=cyan]BST 15:30#[default]" ]]
 }
 
-@test "zones - compact uses initials for a two-word city and three letters otherwise" {
+@test "zones - short cities use initials for a two-word city and three letters otherwise" {
   # Arrange
   option timezones "America/New_York, Asia/Tokyo, America/Argentina/Buenos_Aires"
-  option compact 1
+  option short_cities 1
 
   # Act
   reading zones
@@ -445,11 +449,11 @@ at_hour() {
   [[ "${output}" == "#[fg=yellow]NYC 10:30#[default] #[fg=cyan]LDN 15:30#[default] #[fg=blue]JST 23:30#[default]" ]]
 }
 
-@test "zones - labels win over compact too" {
+@test "zones - labels win over short cities too" {
   # Arrange
   option timezones "America/New_York, Asia/Tokyo"
   option zone_labels "NYC"
-  option compact 1
+  option short_cities 1
 
   # Act
   reading zones
@@ -1357,4 +1361,126 @@ esac'
 
   # Assert
   [[ "${output}" == "overlap 13:00-16:00" ]]
+}
+
+@test "forms - a clock is the hour and minutes in the compact form, in 12H without AM or PM, and nothing when hidden" {
+  # Arrange
+  option time_format 12H
+  formed clock compact
+  local twelve="${output}"
+  option time_format 24H
+  formed clock compact
+  local twenty_four="${output}"
+  option time_format hide
+
+  # Act
+  formed clock compact
+  # Assert
+  [[ "${twelve}" == 02:30 && "${twenty_four}" == 14:30 && -z "${output}" ]]
+}
+
+@test "forms - the date and time is the date and the clock in the medium form and the clock alone in the compact form" {
+  # Arrange
+  formed datetime medium
+  local medium="${output}"
+  # Act
+  formed datetime compact
+  # Assert
+  [[ "${medium}" == "2026-10-16 14:30" && "${output}" == 14:30 ]]
+}
+
+@test "forms - the ISO time loses its seconds and offset in the medium form and is the hour and minutes in the compact form" {
+  # Arrange
+  formed iso medium
+  local medium="${output}"
+  # Act
+  formed iso compact
+  # Assert
+  [[ "${medium}" == "2026-10-16T14:30" && "${output}" == 14:30 ]]
+}
+
+@test "forms - a world clock drops its label in the medium form and is its city code and hour in the compact form" {
+  # Arrange
+  option timezones "America/New_York, Asia/Tokyo"
+  formed zones medium
+  local medium="${output}"
+  # Act
+  formed zones compact
+  # Assert
+  [[ "${medium}" == "#[fg=yellow]10:30#[default] #[fg=blue]23:30#[default]" && "${output}" == "NY 10 TOK 23" ]]
+}
+
+@test "forms - a world clock label the person set is its code in the compact form" {
+  # Arrange
+  option timezones "America/New_York, Asia/Tokyo"
+  option zone_labels "NYC"
+  # Act
+  formed zones compact
+  # Assert
+  [[ "${output}" == "NYC 10 TOK 23" ]]
+}
+
+@test "forms - the local clock drops its place in the medium form and is the hour and minutes in the compact form" {
+  # Arrange
+  option local_label Home
+  formed local medium
+  local medium="${output}"
+  # Act
+  formed local compact
+  # Assert
+  [[ "${medium}" == "#[fg=cyan]14:30#[default]" && "${output}" == 14:30 ]]
+}
+
+@test "forms - a countdown drops its label in the medium form and keeps its largest unit in the compact form" {
+  # Arrange
+  option countdown_target "2026-10-17 18:30"
+  option countdown_label Launch
+  formed until medium
+  local medium="${output}"
+  # Act
+  formed until compact
+  # Assert
+  [[ "${medium}" == "1d 4h" && "${output}" == 1d ]]
+}
+
+@test "forms - a countdown of hours is hours and one of minutes is minutes in the compact form" {
+  # Arrange
+  option countdown_target "2026-10-16 19:30"
+  formed until compact
+  local hours="${output}"
+  option countdown_target "2026-10-16 14:42"
+  # Act
+  formed until compact
+  # Assert
+  [[ "${hours}" == 5h && "${output}" == 12m ]]
+}
+
+@test "forms - the stopwatch is its largest unit in the compact form" {
+  # Arrange
+  option mark_epoch $((EPOCH_OCT_16 - 4500))
+  # Act
+  formed elapsed compact
+  # Assert
+  [[ "${output}" == 1h ]]
+}
+
+@test "forms - the clock change drops its label in the medium form and is its day count in the compact form" {
+  # Arrange
+  now "${EPOCH_OCT_30}"
+  option dst_zone America/New_York
+  formed dst medium
+  local medium="${output}"
+  # Act
+  formed dst compact
+  # Assert
+  [[ "${medium}" == "in 2d" && "${output}" == 2d ]]
+}
+
+@test "forms - the overlap window drops its label in the medium form" {
+  # Arrange
+  option timezones "America/New_York, Europe/London"
+  # Act
+  formed overlap medium
+  # Assert
+  [[ "${output}" == 13:00-16:00 ]]
 }

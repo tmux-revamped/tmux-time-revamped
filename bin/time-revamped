@@ -53,9 +53,12 @@ time-revamped - local and world clocks in the status bar
 usage:
   time-revamped apply          bind the keys and fill the placeholders
   time-revamped list           print what apply would send to tmux
-  time-revamped status NAME    print one placeholder: datetime, date, clock,
-                               zones, local, until, elapsed, epoch, iso,
-                               offset, week, doy, dst or overlap
+  time-revamped status NAME [FORM]
+                               print one placeholder, in its medium or
+                               compact FORM when one is given: datetime,
+                               date, clock, zones, local, until, elapsed,
+                               epoch, iso, offset, week, doy, dst or
+                               overlap
   time-revamped card           print every figure as a table
   time-revamped menu           open the world clock menu
   time-revamped calendar       open the calendar in a tmux popup
@@ -80,10 +83,12 @@ clock:
   --time-format FORMAT        24H, 12H or hide
   --render MODE               jobs or options
   --interval SECONDS          how often render mode publishes, or minute
+  --medium NAMES              placeholders a medium-width client shows
+  --compact NAMES             placeholders a narrow client shows
 
 zones:
   --timezones LIST            zone names separated by commas or spaces
-  --compact 0|1               1 prints short city labels
+  --short-cities 0|1          1 prints short city labels
   --zone-labels LIST          your own labels, matched by position
   --zone-separator TEXT       text between the world clocks
   --weekend-override 0|1      0 keeps the time of day colour on weekends
@@ -141,7 +146,7 @@ tmux options:
                                    (default YMD)
   @time_revamped_time_format       24H, 12H or hide (default 24H)
   @time_revamped_timezones         the world clocks (default none)
-  @time_revamped_compact           0 or 1 (default 0)
+  @time_revamped_short_cities     0 or 1 (default 0)
   @time_revamped_zone_labels       labels by position (default none)
   @time_revamped_zone_separator    text between clocks (default a space)
   @time_revamped_weekend_override  0 or 1 (default 1)
@@ -182,6 +187,16 @@ tmux options:
   @time_revamped_render            jobs or options (default jobs)
   @time_revamped_interval          seconds between publishes in render
                                    mode, or minute (default minute)
+  @time_revamped_medium            placeholders a client between the two
+                                   breakpoints shows (default datetime
+                                   date clock zones local until elapsed
+                                   dst)
+  @time_revamped_compact          placeholders a client below the lower
+                                   breakpoint shows (default datetime
+                                   date clock local)
+  @revamped_breakpoints            the two widths in columns that pick
+                                   the full, medium and compact forms,
+                                   shared by the family (default 120 200)
   @revamped_theme                  the family look (default kodougu)
 
 notes:
@@ -192,6 +207,13 @@ notes:
   default one second after the minute changes, so a status refresh starts
   no process.
   The stopwatch mark is kept in @time_revamped_mark_epoch.
+  A client narrower than the higher breakpoint shows only the placeholders
+  --medium names, and one narrower than the lower breakpoint only those
+  --compact names; all keeps every one, off none, and
+  @revamped_breakpoints off shows every placeholder at any width. The
+  medium form drops labels, and the compact form cuts a clock to the hour
+  and minutes, a world clock to its city code and hour, such as NYC 09,
+  and a countdown to its largest unit, such as 3d.
 
 examples:
   time-revamped status zones
@@ -359,7 +381,7 @@ time_revamped_card() {
 
 time_revamped_status_command() {
   case " ${TIME_REVAMPED_METRICS} " in
-  *" ${1:-} "*) time_revamped_status "$1" ;;
+  *" ${1:-} "*) time_revamped_status "$1" "${2:-}" ;;
   *) time_revamped_status_refused "${1:-}" ;;
   esac
 }
@@ -496,7 +518,7 @@ time_revamped_run() {
   [ -z "${time_revamped_as_json}" ] || [ "${1:-}" = list ] || time_revamped_usage "option '--json' works only with list" || return
   case "${1:-}" in
   apply) time_revamped_apply ;;
-  status) time_revamped_status_command "${2:-}" ;;
+  status) time_revamped_status_command "${2:-}" "${3:-}" ;;
   menu) time_revamped_menu ;;
   calendar) time_revamped_calendar ;;
   copy) time_revamped_copy "${2:-iso}" ;;

@@ -78,7 +78,7 @@ zoneinfo() {
   export TIME_REVAMPED_TIMEZONES="Asia/Tokyo"
 
   # Act
-  tool --compact=1 status zones
+  tool --short-cities=1 status zones
 
   # Assert
   [[ "${output}" == "#[fg=blue]Tok 23:30#[default]" ]]
@@ -157,14 +157,14 @@ zoneinfo() {
 
 @test "status - a switch outside 0 and 1 is a bad value" {
   # Arrange
-  local time_revamped_compact=yes
+  local time_revamped_short_cities=yes
 
   # Act
-  TIME_REVAMPED_COMPACT="${time_revamped_compact}" tool status zones
+  TIME_REVAMPED_SHORT_CITIES="${time_revamped_short_cities}" tool status zones
 
   # Assert
   [[ "${status}" -eq 1 ]]
-  [[ "${output}" == "time-revamped: --compact must be 0 or 1, got: yes" ]]
+  [[ "${output}" == "time-revamped: --short-cities must be 0 or 1, got: yes" ]]
 }
 
 @test "status - the interval is minute or a whole number" {
@@ -198,11 +198,11 @@ zoneinfo() {
 
 @test "status - only the first bad value is named" {
   # Arrange
-  local time_revamped_compact=yes
+  local time_revamped_short_cities=yes
   export TIME_REVAMPED_WORK_HOURS=maybe
 
   # Act
-  TIME_REVAMPED_COMPACT="${time_revamped_compact}" tool status clock
+  TIME_REVAMPED_SHORT_CITIES="${time_revamped_short_cities}" tool status clock
 
   # Assert
   [[ "${status}" -eq 1 ]]
@@ -222,6 +222,7 @@ zoneinfo() {
 
 @test "list - prints the commands apply would send, one per line" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{time_clock}'
 
   # Act
@@ -236,6 +237,7 @@ zoneinfo() {
 
 @test "list - --json prints one object" {
   # Arrange
+  var @revamped_breakpoints off
   option menu_key off
   var status-right '#{time_clock}'
 
@@ -493,14 +495,14 @@ zoneinfo() {
 
 @test "doctor - names a setting value outside its list" {
   # Arrange
-  option compact yes
+  option short_cities yes
   option render sometimes
 
   # Act
   tool doctor
 
   # Assert
-  [[ "${output}" =~ settings\ +warn\ +unknown\ values:\ compact=yes\ render=sometimes ]]
+  [[ "${output}" =~ settings\ +warn\ +unknown\ values:\ short_cities=yes\ render=sometimes ]]
 }
 
 @test "doctor - names a default key it skipped because someone else holds it" {

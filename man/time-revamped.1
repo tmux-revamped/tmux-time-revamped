@@ -43,7 +43,7 @@ Bind the keys and replace the status placeholders now. In the options render mod
 Print every tmux command apply would send, one per line, and change nothing.
 .TP
 .B status
-Print one placeholder: datetime, date, clock, zones, local, until, elapsed, epoch, iso, offset, week, doy, dst, overlap. The status line runs it. The placeholder #{time} prints datetime.
+Print one placeholder: datetime, date, clock, zones, local, until, elapsed, epoch, iso, offset, week, doy, dst, overlap. The status line runs it. The placeholder #{time} prints datetime. A second argument, medium or compact, prints the shorter form: medium drops the labels, and compact also cuts a clock to the hour and minutes, a world clock to its city code and hour, such as NYC 09, and a countdown to its largest unit, such as 3d; any other second argument prints the full form.
 .TP
 .B card
 Read everything now and print one row per figure.
@@ -159,7 +159,7 @@ Format of every clock: 24H, 12H, hide. The default is 24H.
 .B @time_revamped_timezones
 World clock zones separated by commas or spaces. The default is none.
 .TP
-.B @time_revamped_compact
+.B @time_revamped_short_cities
 1 prints short city labels: 0, 1. The default is 0.
 .TP
 .B @time_revamped_zone_labels
@@ -281,6 +281,15 @@ Jobs or options: jobs, options. The default is jobs.
 .TP
 .B @time_revamped_interval
 Seconds between publishes in render mode, or minute. The default is minute.
+.TP
+.B @time_revamped_medium
+The placeholders, named without time_ and separated by spaces, that a client between the two breakpoints shows; all keeps every one and off none. The default is datetime date clock zones local until elapsed dst.
+.TP
+.B @time_revamped_compact
+The placeholders a client narrower than the lower breakpoint shows, in the same form. The default is datetime date clock local.
+.TP
+.B @revamped_breakpoints
+The two rising widths in columns, shared by the family, at which a client switches from the compact to the medium and from the medium to the full form. off shows every placeholder at any width, and any other value keeps the default, 120 200.
 .SH STATE
 The plugin keeps these tmux options itself.
 .TP

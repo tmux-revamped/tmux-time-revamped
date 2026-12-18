@@ -30,6 +30,7 @@ Guidance for anyone, human or agent, changing tmux-time-revamped. What it is and
 
 - `apply` reads every setting and the state options with one `tmux display-message` call and one `env` read, reads the prefix table once, and sends the binding and the replaced status strings in one tmux call. When that call fails, it sends each command alone and `apply` exits 1.
 - In `jobs` mode each placeholder in `status-left` or `status-right` becomes `#(<tool> status <name>)`, with the tool's path and every carried value quoted for a shell and every `#` and `%` doubled, since tmux reads the status line as a format and as a time format. In `options` mode it becomes `#{E:@time_revamped_out_<name>}`, `apply` starts the daemon, and a status refresh starts no process. A render mode other than `options` means `jobs`. A string already rewritten is not written again, and the names it uses stay in `@time_revamped_published`, so loading twice changes nothing.
+- Each placeholder that `@time_revamped_medium` or `@time_revamped_compact` drops is wrapped, through `revamped_publish_placeholders`, in the `#{client_width}` conditional of the shared `@revamped_breakpoints`, which `apply` reads in the same `display-message` call; one every tier keeps is written bare. `TIME_REVAMPED_HOLDERS` maps `#{time}` to `datetime` and each `#{time_<kind>}` to its kind. The defaults keep the local datetime, date, clock and local clock at every width, and the world clocks, countdowns, stopwatch and clock change at the medium one. Every placeholder in `TIME_REVAMPED_SHORT` has short forms: `status NAME medium` drops the label, and `status NAME compact` also cuts a clock to the hour and minutes, a world clock to its city code and hour, such as `NYC 09`, a countdown to its largest unit and the clock change to its day count, and the daemon publishes `@time_revamped_out_<name>_medium` and `_compact` beside the full value. The compact tier list is `@time_revamped_compact` because `@time_revamped_short_cities` already means short city labels.
 - `status` makes one tmux read and prints the value at once. A clock is one `date` call; `#{time_zones}` is one per zone.
 - The daemon is the shared ticker: it claims `@time_revamped_ticker_pid`, renders every name in `@time_revamped_published` and publishes them in one tmux call per tick, sleeps until one second after the next minute, or for the seconds `@time_revamped_interval` names, and ends when another process holds the claim or the server is gone. At the ticker's tick cap it starts itself again.
 - `M-t` opens the world clock menu: `h` toggles 12 and 24 hour time, `c` opens the calendar, `i` and `e` copy the ISO time or the unix time, `m` sets the stopwatch mark and `d` runs doctor. The calendar, copy and mark keys are bound only when their options name a key. A key set to `off` binds nothing. Only the default key is skipped when someone else holds it, and `doctor` names it; a key the person names is bound whoever holds it.
@@ -52,7 +53,8 @@ Guidance for anyone, human or agent, changing tmux-time-revamped. What it is and
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-19:
+As of 2026-12-18:
 
+- No screen records the medium and compact forms a narrower client draws yet.
 - No `@time_revamped_notify` for the alarm or the next calendar event yet.
 - `#{time_dst}` and `#{time_overlap}` ask `date` once per day or once per zone, because BSD `date` takes one epoch per call.

@@ -127,7 +127,7 @@ set -g status-right '#{time} #{time_zones}'
 
 | 設定 | 効果 |
 | :-------- | :------- |
-| `@time_revamped_compact '1'` | ゾーンの略称の代わりに短い都市名。`America/New_York`は`NY`、`Asia/Tokyo`は`Tok` |
+| `@time_revamped_short_cities '1'` | ゾーンの略称の代わりに短い都市名。`America/New_York`は`NY`、`Asia/Tokyo`は`Tok` |
 | `@time_revamped_zone_labels 'NYC, LDN, TYO'` | 自分で付けたラベル。順番でゾーンに対応します |
 | `@time_revamped_relative_day '1'` | 日付が異なるゾーンに`+1d`か`-1d`のバッジ |
 | `@time_revamped_work_hours '1'` | `@time_revamped_work_start`から`@time_revamped_work_end`の外にあるゾーンを薄く表示 |
@@ -143,6 +143,15 @@ set -g status-right '#{time} #{time_zones}'
 
 `#{time_until}`は、`YYYY-MM-DD`か`YYYY-MM-DD HH:MM`の形式で書いた`@time_revamped_countdown_target`までを数えます。目標を過ぎると`@time_revamped_countdown_done`を表示します。`#{time_elapsed}`は、マーク操作で設定したマークからの時間を数えます。`#{time_dst}`は、`@time_revamped_dst_zone`かローカルゾーンのUTCオフセットを`@time_revamped_dst_horizon`日先まで1日ずつ調べ、最初の変化を報告します。
 
+### ステータスの幅
+
+狭いクライアントはまず短い形で描き、さらに狭いとプレースホルダーを隠すので、混み合ったステータスラインでも収まります。ウェブページがスマートフォン、タブレット、デスクトップに合わせるのと同じです。ミディアムの形ではラベルを省き、コンパクトの形では時計を時と分だけ(例:`14:05`)、世界時計を都市コードと時(例:`NYC 09`)、カウントダウンを最大の単位(例:`3d`、`5h`、`12m`)に縮めます。tmuxは描画のときにクライアントごとに形を選ぶので、プロセスは起動しません。共有の`@revamped_breakpoints`(既定は`120 200`)の2つの幅のうち大きい方より狭いクライアントは`@time_revamped_medium`が挙げるプレースホルダーだけを、小さい方より狭いクライアントは`@time_revamped_compact`が挙げるものだけを表示します。`all`はすべてを残し、`off`は何も残さず、`@revamped_breakpoints`を`off`にするとどの幅でもすべてを表示します。`@time_revamped_short_cities`はすでに世界時計を短い都市名にする設定なので、階層のリストは`compact`と名付けています。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @time_revamped_compact 'clock'
+```
+
 ### レンダーモード
 
 既定では各プレースホルダーは`#()`呼び出しになり、tmuxはステータスを再描画するたびにそれを実行し直します。`@time_revamped_render`を`options`にすると、各プレースホルダーは`#{E:@time_revamped_out_local}`のようなオプションの読み取りになります。そしてサーバーごとに1つのバックグラウンドプロセスが、ステータスラインで使う時計をすべて、既定では分が変わった1秒後に1分に1回描画し、1回のtmux呼び出しで書き込むので、時計がそろって変わります。
@@ -155,7 +164,7 @@ set -g @time_revamped_render 'options'
 | :-------- | :------------- |
 | `time-revamped apply` | キーを割り当て、プレースホルダーを今すぐ置き換えます。エントリーポイントが tmux の読み込み時に実行します |
 | `time-revamped list` | `apply` が送るコマンドをすべて表示し、何も変更しません。`--json` で 1 つのオブジェクトを出力します |
-| `time-revamped status NAME` | `zones`、`iso`、`until` などプレースホルダーを 1 つ出力します。ステータスラインが実行します |
+| `time-revamped status NAME [FORM]` | `zones`、`iso`、`until` などプレースホルダーを 1 つ出力します。`medium`または`compact`を付けるとその形で出力します。ステータスラインが実行します |
 | `time-revamped card` | 今すぐすべてを読み取り、数値ごとに 1 行を出力します |
 | `time-revamped menu` | 現在のクライアントに世界時計メニューを開きます |
 | `time-revamped calendar` | `cal` を tmux のポップアップで開き、キーが押されるまで表示します |
@@ -177,7 +186,7 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_date_format` | `YMD` | `YMD`、`MD`、`DM`、`MDY`、`DMY`、`hide` |
 | `@time_revamped_time_format` | `24H` | `24H`、`12H`、`hide`。ローカル時計とすべての世界時計に適用 |
 | `@time_revamped_timezones` | 空 | カンマか空白で区切ったタイムゾーン名 |
-| `@time_revamped_compact` | `0` | `1`で短い都市名 |
+| `@time_revamped_short_cities` | `0` | `1`で短い都市名 |
 | `@time_revamped_zone_labels` | 空 | 順番でゾーンに対応する、カンマ区切りのラベル |
 | `@time_revamped_zone_separator` | 空白1つ | 世界時計の項目の間に入れる文字列 |
 | `@time_revamped_weekend_override` | `1` | `0`で週末も時間帯の色とアイコンを使用 |
@@ -211,6 +220,9 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_overlap_none` | `no overlap` | 共通の時間がないときの文字列 |
 | `@time_revamped_render` | `jobs` | `options`でレンダーモードを有効にします。それ以外の値は`jobs`として扱います |
 | `@time_revamped_interval` | `minute` | レンダーモードの間隔。`minute`か秒数。それ以外は`status-interval`、さらに5秒の順で代わりに使います |
+| `@time_revamped_medium` | `datetime date clock zones local until elapsed dst` | 2つのブレークポイントの間の幅のクライアントが表示するプレースホルダー。`all`または`off` |
+| `@time_revamped_compact` | `datetime date clock local` | 小さい方のブレークポイントより狭いクライアントが表示するプレースホルダー。`all`または`off` |
+| `@revamped_breakpoints` | `120 200` | フル、ミディアム、コンパクトの形を選ぶ2つの幅(列数)。ファミリー共通。`off`はフルの形を保つ |
 | `@time_revamped_menu_key` | `M-t` | 操作メニューを開くプレフィックスキー。`off`で割り当てなし |
 | `@time_revamped_calendar_key` | `off` | カレンダーのポップアップのプレフィックスキー |
 | `@time_revamped_copy_key` | `off` | ISOタイムスタンプをコピーするプレフィックスキー |
@@ -338,7 +350,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 <td width="50%" valign="top"><img src="screens/hide.png" alt="time-revamped: hide で #{time_date} と #{time_clock} の日付と時刻を消します"><br><sub><code>hide</code> で <code>#{time_date}</code> と <code>#{time_clock}</code> の日付と時刻を消します（<code>features.tape</code>）</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screens/compact.png" alt="time-revamped: @time_revamped_compact で短い都市名にします"><br><sub><code>@time_revamped_compact</code> で短い都市名にします（<code>features.tape</code>）</sub></td>
+<td width="50%" valign="top"><img src="screens/compact.png" alt="time-revamped: @time_revamped_short_cities で短い都市名にします"><br><sub><code>@time_revamped_short_cities</code> で短い都市名にします（<code>features.tape</code>）</sub></td>
 <td width="50%" valign="top"><img src="screens/labels.png" alt="time-revamped: @time_revamped_zone_labels と @time_revamped_zone_separator で時計の名前と区切りを決めます"><br><sub><code>@time_revamped_zone_labels</code> と <code>@time_revamped_zone_separator</code> で時計の名前と区切りを決めます（<code>features.tape</code>）</sub></td>
 </tr>
 <tr>
@@ -442,7 +454,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 
 | システム | 状態 |
 | :------- | :------- |
-| macOS | Apple Silicon と Intel の Tahoe。標準のツール、Homebrew の GNU ツール、Homebrew の uutils |
+| macOS | Apple Silicon の Tahoe。標準のツール、Homebrew の GNU ツール、Homebrew の uutils |
 | Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox |
 
 ## 開発

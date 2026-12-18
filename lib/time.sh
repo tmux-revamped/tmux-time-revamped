@@ -17,7 +17,7 @@ TIME_REVAMPED_TIME_LOADED=1
 . "${REVAMPED_LIB}/ticker.sh"
 
 time_revamped_format() {
-  printf '%s\n' "${TIME_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${TIME_REVAMPED_LIVE}" '{ printf "%s#{@time_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@time_revamped_%s}", name[i] } }'
+  printf '%s\n' "${TIME_REVAMPED_SETTINGS}" | awk -F '\t' -v live="${TIME_REVAMPED_LIVE}" '{ printf "%s#{@time_revamped_%s}", (NR > 1 ? "\t" : ""), $1 } END { count = split(live, name, " "); for (i = 1; i <= count; i++) { printf "\t#{@time_revamped_%s}", name[i] }; printf "\t#{@revamped_breakpoints}" }'
 }
 
 time_revamped_resolve() {
@@ -36,6 +36,7 @@ time_revamped_resolve() {
       for (i = 1; i <= count; i++) { print name[i] "\t" value[i] }
       extra = split(live, state, " ")
       for (i = 1; i <= extra; i++) { print state[i] "\t" given[count + i] }
+      print "breakpoints\t" given[count + extra + 1]
     }
   '
 }
@@ -312,12 +313,34 @@ time_revamped_value_date() {
 }
 
 time_revamped_value_clock() {
+  if [ "${TIME_REVAMPED_FORM}" = compact ]; then
+    time_revamped_value_hours
+    return 0
+  fi
   time_revamped_pattern_time
   TIME_REVAMPED_OUT=""
   [ -z "${TIME_REVAMPED_PATTERN}" ] || time_revamped_stamp "${TIME_REVAMPED_PATTERN}"
 }
 
+time_revamped_pattern_compact() {
+  case "${TIME_REVAMPED_S_time_format}" in
+  12H) TIME_REVAMPED_PATTERN='%I:%M' ;;
+  hide) TIME_REVAMPED_PATTERN='' ;;
+  *) TIME_REVAMPED_PATTERN='%H:%M' ;;
+  esac
+}
+
+time_revamped_value_hours() {
+  time_revamped_pattern_compact
+  TIME_REVAMPED_OUT=""
+  [ -z "${TIME_REVAMPED_PATTERN}" ] || time_revamped_stamp "${TIME_REVAMPED_PATTERN}"
+}
+
 time_revamped_value_datetime() {
+  if [ "${TIME_REVAMPED_FORM}" = compact ]; then
+    time_revamped_value_hours
+    return 0
+  fi
   time_revamped_pattern_date
   time_revamped_value_datetime_date="${TIME_REVAMPED_PATTERN}"
   time_revamped_pattern_time
@@ -332,6 +355,17 @@ time_revamped_value_epoch() {
 }
 
 time_revamped_value_iso() {
+  case "${TIME_REVAMPED_FORM}" in
+  medium)
+    time_revamped_stamp '%Y-%m-%dT%H:%M'
+    return 0
+    ;;
+  compact)
+    time_revamped_stamp '%H:%M'
+    return 0
+    ;;
+  *) ;;
+  esac
   time_revamped_stamp '%Y-%m-%dT%H:%M:%S%z'
   case "${TIME_REVAMPED_OUT}" in
   *[+-][0-9][0-9][0-9][0-9])
@@ -435,6 +469,7 @@ time_revamped_duration() {
   else
     TIME_REVAMPED_OUT='<1m'
   fi
+  [ "${TIME_REVAMPED_FORM}" != compact ] || TIME_REVAMPED_OUT="${TIME_REVAMPED_OUT%% *}"
 }
 
 time_revamped_value_until() {
@@ -514,7 +549,9 @@ time_revamped_value_dst() {
   while [ "${time_revamped_value_dst_day}" -le "${time_revamped_value_dst_horizon}" ]; do
     time_revamped_offset_at "${TIME_REVAMPED_S_dst_zone}" "$((time_revamped_value_dst_now + time_revamped_value_dst_day * 86400))"
     if [ -n "${TIME_REVAMPED_OUT}" ] && [ "${TIME_REVAMPED_OUT}" != "${time_revamped_value_dst_base}" ]; then
-      time_revamped_labelled "${TIME_REVAMPED_S_dst_label}" "in ${time_revamped_value_dst_day}d"
+      time_revamped_value_dst_text="in ${time_revamped_value_dst_day}d"
+      [ "${TIME_REVAMPED_FORM}" != compact ] || time_revamped_value_dst_text="${time_revamped_value_dst_day}d"
+      time_revamped_labelled "${TIME_REVAMPED_S_dst_label}" "${time_revamped_value_dst_text}"
       return 0
     fi
     time_revamped_value_dst_day=$((time_revamped_value_dst_day + 1))
@@ -657,6 +694,7 @@ time_revamped_icon() {
 
 time_revamped_labelled() {
   TIME_REVAMPED_OUT="$2"
+  [ "${TIME_REVAMPED_FORM}" = full ] || return 0
   case "$1" in
   '' | off) return 0 ;;
   *) TIME_REVAMPED_OUT="$1 $2" ;;
@@ -709,22 +747,22 @@ time_revamped_working() {
   [ "$1" -ge "${time_revamped_working_start}" ] && [ "$1" -lt "${TIME_REVAMPED_NUMBER}" ]
 }
 
-time_revamped_compact() {
-  time_revamped_compact_city="${1##*/}"
-  case "${time_revamped_compact_city}" in
+time_revamped_short_city() {
+  time_revamped_short_city_name="${1##*/}"
+  case "${time_revamped_short_city_name}" in
   *_*)
     TIME_REVAMPED_OUT=""
-    time_revamped_compact_rest="${time_revamped_compact_city}"
-    while [ -n "${time_revamped_compact_rest}" ]; do
-      time_revamped_compact_part="${time_revamped_compact_rest%%_*}"
-      TIME_REVAMPED_OUT="${TIME_REVAMPED_OUT}${time_revamped_compact_part%"${time_revamped_compact_part#?}"}"
-      case "${time_revamped_compact_rest}" in
-      *_*) time_revamped_compact_rest="${time_revamped_compact_rest#*_}" ;;
-      *) time_revamped_compact_rest="" ;;
+    time_revamped_short_city_rest="${time_revamped_short_city_name}"
+    while [ -n "${time_revamped_short_city_rest}" ]; do
+      time_revamped_short_city_part="${time_revamped_short_city_rest%%_*}"
+      TIME_REVAMPED_OUT="${TIME_REVAMPED_OUT}${time_revamped_short_city_part%"${time_revamped_short_city_part#?}"}"
+      case "${time_revamped_short_city_rest}" in
+      *_*) time_revamped_short_city_rest="${time_revamped_short_city_rest#*_}" ;;
+      *) time_revamped_short_city_rest="" ;;
       esac
     done
     ;;
-  *) TIME_REVAMPED_OUT="${time_revamped_compact_city%"${time_revamped_compact_city#???}"}" ;;
+  *) TIME_REVAMPED_OUT="${time_revamped_short_city_name%"${time_revamped_short_city_name#???}"}" ;;
   esac
 }
 
@@ -837,6 +875,16 @@ time_revamped_weekend() {
   esac
 }
 
+time_revamped_local_name() {
+  TIME_REVAMPED_OUT="${TIME_REVAMPED_S_local_label}"
+  case "${TIME_REVAMPED_FORM}:${TIME_REVAMPED_OUT}" in
+  medium:*) TIME_REVAMPED_OUT="" ;;
+  *:off) TIME_REVAMPED_OUT="" ;;
+  *:) time_revamped_label_auto || return ;;
+  *) ;;
+  esac
+}
+
 time_revamped_value_local() {
   time_revamped_pattern_time
   time_revamped_value_local_pattern="${TIME_REVAMPED_PATTERN:-%H:%M}"
@@ -846,17 +894,37 @@ ${TIME_REVAMPED_OUT}
 EOF
   TIME_REVAMPED_OUT=""
   [ -n "${time_revamped_value_local_time}" ] || return 0
+  if [ "${TIME_REVAMPED_FORM}" = compact ]; then
+    TIME_REVAMPED_OUT="${time_revamped_value_local_time%% *}"
+    return 0
+  fi
   time_revamped_int "${time_revamped_value_local_hour}" || :
   time_revamped_value_local_hour="${TIME_REVAMPED_NUMBER}"
   time_revamped_weekend "${time_revamped_value_local_day}"
   time_revamped_value_local_weekend="${TIME_REVAMPED_OUT}"
-  TIME_REVAMPED_OUT="${TIME_REVAMPED_S_local_label}"
-  case "${TIME_REVAMPED_OUT}" in
-  off) TIME_REVAMPED_OUT="" ;;
-  '') time_revamped_label_auto || return ;;
-  *) ;;
-  esac
+  time_revamped_local_name || return
   time_revamped_entry "${TIME_REVAMPED_OUT}" "${time_revamped_value_local_time}" "${time_revamped_value_local_hour}" "${time_revamped_value_local_weekend}"
+}
+
+time_revamped_zone_named() {
+  time_revamped_label_at "$1" "${TIME_REVAMPED_S_zone_labels}"
+  time_revamped_zone_named_label="${TIME_REVAMPED_OUT}"
+  if [ "${TIME_REVAMPED_S_short_cities}" = 1 ]; then
+    [ -n "${time_revamped_zone_named_label}" ] || time_revamped_short_city "$2"
+    TIME_REVAMPED_OUT="${time_revamped_zone_named_label:-${TIME_REVAMPED_OUT}}"
+  else
+    TIME_REVAMPED_OUT="${time_revamped_zone_named_label:-$3}"
+  fi
+}
+
+time_revamped_zone_code() {
+  time_revamped_label_at "$1" "${TIME_REVAMPED_S_zone_labels}"
+  time_revamped_zone_code_label="${TIME_REVAMPED_OUT}"
+  if [ -z "${time_revamped_zone_code_label}" ]; then
+    time_revamped_short_city "$2"
+    time_revamped_zone_code_label=$(printf '%s' "${TIME_REVAMPED_OUT}" | LC_ALL=C tr '[:lower:]' '[:upper:]') || return
+  fi
+  TIME_REVAMPED_OUT="${time_revamped_zone_code_label} ${3%%:*}"
 }
 
 time_revamped_zone() {
@@ -870,14 +938,15 @@ EOF
   time_revamped_zone_hour="${TIME_REVAMPED_NUMBER}"
   time_revamped_weekend "${time_revamped_zone_day}"
   time_revamped_zone_weekend="${TIME_REVAMPED_OUT}"
-  time_revamped_label_at "$2" "${TIME_REVAMPED_S_zone_labels}"
+  case "${TIME_REVAMPED_FORM}" in
+  compact)
+    time_revamped_zone_code "$2" "$3" "${time_revamped_zone_time}"
+    return 0
+    ;;
+  medium) TIME_REVAMPED_OUT="" ;;
+  *) time_revamped_zone_named "$2" "$3" "${time_revamped_zone_abbr}" ;;
+  esac
   time_revamped_zone_label="${TIME_REVAMPED_OUT}"
-  if [ "${TIME_REVAMPED_S_compact}" = 1 ]; then
-    [ -n "${time_revamped_zone_label}" ] || time_revamped_compact "$3"
-    time_revamped_zone_label="${time_revamped_zone_label:-${TIME_REVAMPED_OUT}}"
-  else
-    time_revamped_zone_label="${time_revamped_zone_label:-${time_revamped_zone_abbr}}"
-  fi
   time_revamped_entry "${time_revamped_zone_label}" "${time_revamped_zone_time}" "${time_revamped_zone_hour}" "${time_revamped_zone_weekend}"
   time_revamped_zone_entry="${TIME_REVAMPED_OUT}"
   time_revamped_zone_badge=""
@@ -943,8 +1012,27 @@ time_revamped_show() {
 }
 
 time_revamped_status() {
+  case "${2:-}" in
+  medium | compact) TIME_REVAMPED_FORM="$2" ;;
+  *) TIME_REVAMPED_FORM=full ;;
+  esac
   time_revamped_load || return
   time_revamped_show "$1"
+}
+
+time_revamped_publish_forms() {
+  TIME_REVAMPED_FORM=full
+  time_revamped_value "$1"
+  revamped_publish_add "@time_revamped_out_$1" "${TIME_REVAMPED_OUT}"
+  case " ${TIME_REVAMPED_SHORT} " in
+  *" $1 "*) : ;;
+  *) return 0 ;;
+  esac
+  for TIME_REVAMPED_FORM in medium compact; do
+    time_revamped_value "$1"
+    revamped_publish_add "@time_revamped_out_$1_${TIME_REVAMPED_FORM}" "${TIME_REVAMPED_OUT}"
+  done
+  TIME_REVAMPED_FORM=full
 }
 
 time_revamped_publish() {
@@ -954,8 +1042,7 @@ time_revamped_publish() {
     time_revamped_publish_rest="${time_revamped_publish_rest#"${time_revamped_publish_metric}"}"
     time_revamped_publish_rest="${time_revamped_publish_rest# }"
     [ -n "${time_revamped_publish_metric}" ] || continue
-    time_revamped_value "${time_revamped_publish_metric}"
-    revamped_publish_add "@time_revamped_out_${time_revamped_publish_metric}" "${TIME_REVAMPED_OUT}"
+    time_revamped_publish_forms "${time_revamped_publish_metric}"
   done
   revamped_publish_commit || :
 }
@@ -1070,26 +1157,12 @@ time_revamped_plan_keys() {
 }
 
 time_revamped_replaced() {
-  printf '%s\n' "$1" | TIME_REVAMPED_PUT="${TIME_REVAMPED_JOB}" awk -v mode="${TIME_REVAMPED_S_render}" -v kinds="${TIME_REVAMPED_METRICS}" '
-    BEGIN {
-      command = ENVIRON["TIME_REVAMPED_PUT"]
-      count = split(kinds, kind, " ")
-    }
-    {
-      line = $0
-      for (i = 1; i <= count; i++) {
-        holder = (kind[i] == "datetime") ? "#{time}" : "#{time_" kind[i] "}"
-        target = (mode == "options") ? "#{E:@time_revamped_out_" kind[i] "}" : "#(" command " status " kind[i] ")"
-        done = ""
-        while ((at = index(line, holder)) > 0) {
-          done = done substr(line, 1, at - 1) target
-          line = substr(line, at + length(holder))
-        }
-        line = done line
-      }
-      print line
-    }
-  '
+  revamped_publish_breakpoints "${TIME_REVAMPED_S_breakpoints}"
+  if [ "${TIME_REVAMPED_S_render}" = options ]; then
+    revamped_publish_placeholders "$1" '#{' "${TIME_REVAMPED_HOLDERS}" '#{E:@time_revamped_out_' '}' "${TIME_REVAMPED_S_medium}" "${TIME_REVAMPED_S_compact}" "${TIME_REVAMPED_SHORT}" '_'
+    return
+  fi
+  revamped_publish_placeholders "$1" '#{' "${TIME_REVAMPED_HOLDERS}" "#(${TIME_REVAMPED_JOB} status " ')' "${TIME_REVAMPED_S_medium}" "${TIME_REVAMPED_S_compact}" "${TIME_REVAMPED_SHORT}" ' '
 }
 
 time_revamped_used() {

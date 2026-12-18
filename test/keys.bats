@@ -172,6 +172,7 @@ in_view_mode() {
 
 @test "keys - in options mode the status line reads options a daemon fills" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   setting render options
   setting timezones "Asia/Tokyo"
   tmux set-option -g status-right '#{time_clock} | #{time_zones} end'

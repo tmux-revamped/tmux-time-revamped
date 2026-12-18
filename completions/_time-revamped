@@ -30,7 +30,7 @@ _time_revamped() {
     '--date-format[format of the date]:value:(YMD MD DM MDY DMY hide)' \
     '--time-format[format of every clock]:value:(24H 12H hide)' \
     '--timezones[world clock zones separated by commas or spaces]:value:' \
-    '--compact[1 prints short city labels]:value:(0 1)' \
+    '--short-cities[1 prints short city labels]:value:(0 1)' \
     '--zone-labels[labels matched to the zones by position]:value:' \
     '--zone-separator[text between the world clocks]:value:' \
     '--weekend-override[0 keeps the time of day colour on weekends]:value:(0 1)' \
@@ -71,6 +71,8 @@ _time_revamped() {
     '--overlap-none[text when no hour is shared]:value:' \
     '--render[jobs or options]:value:(jobs options)' \
     '--interval[seconds between publishes in render mode, or minute]:value:' \
+    '--medium[placeholders a medium-width client shows]:value:' \
+    '--compact[placeholders a narrow client shows]:value:' \
     '1:command:->command' \
     '2:name:->name'
 

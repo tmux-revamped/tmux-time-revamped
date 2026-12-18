@@ -127,7 +127,7 @@ Each world clock carries its own color: morning, day, afternoon, evening, night,
 
 | Setting | Effect |
 | :-------- | :------- |
-| `@time_revamped_compact '1'` | short city labels instead of zone abbreviations: `NY` for `America/New_York`, `Tok` for `Asia/Tokyo` |
+| `@time_revamped_short_cities '1'` | short city labels instead of zone abbreviations: `NY` for `America/New_York`, `Tok` for `Asia/Tokyo` |
 | `@time_revamped_zone_labels 'NYC, LDN, TYO'` | your own labels, matched to the zones by position |
 | `@time_revamped_relative_day '1'` | a `+1d` or `-1d` badge on a zone that is on another calendar day |
 | `@time_revamped_work_hours '1'` | dims a zone outside `@time_revamped_work_start` to `@time_revamped_work_end` |
@@ -143,6 +143,15 @@ Each world clock carries its own color: morning, day, afternoon, evening, night,
 
 `#{time_until}` counts down to `@time_revamped_countdown_target`, written as `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`. Once the target passes it shows `@time_revamped_countdown_done`. `#{time_elapsed}` counts from the mark that the mark action sets. `#{time_dst}` checks the UTC offset of `@time_revamped_dst_zone`, or the local zone, once per day ahead for `@time_revamped_dst_horizon` days and reports the first change.
 
+### Status width
+
+A narrower client first draws shorter forms and then hides placeholders, so a crowded status line still fits, as a web page adapts to a phone, a tablet and a desktop. In the medium form a placeholder drops its label; in the compact form a clock is the hour and minutes only, such as `14:05`, a world clock its city code and hour, such as `NYC 09`, and a countdown its largest unit, such as `3d`, `5h` or `12m`. tmux picks the form per client while it draws, so no process runs. Below the higher of the two widths in the shared `@revamped_breakpoints`, `120 200` by default, a client shows only the placeholders `@time_revamped_medium` names; below the lower one, only those `@time_revamped_compact` names. `all` keeps every placeholder, `off` none, and `@revamped_breakpoints` set to `off` shows every placeholder at any width. The tier list is named `compact` because `@time_revamped_short_cities` already switches the world clocks to short city labels.
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @time_revamped_compact 'clock'
+```
+
 ### Render mode
 
 By default each placeholder becomes a `#()` call, which tmux reruns on every status redraw. Set `@time_revamped_render` to `options` and each placeholder becomes an option read such as `#{E:@time_revamped_out_local}`. One background process per server then renders every clock the status line uses, by default once a minute, one second after the minute changes, and writes them in a single tmux call, so the clocks change together.
@@ -155,7 +164,7 @@ set -g @time_revamped_render 'options'
 | :-------- | :------------- |
 | `time-revamped apply` | Binds the keys and fills the placeholders now; the entry point runs it when tmux loads the plugin |
 | `time-revamped list` | Prints every command `apply` would send and changes nothing; `--json` prints one object |
-| `time-revamped status NAME` | Prints one placeholder, such as `zones`, `iso` or `until`; the status line runs it |
+| `time-revamped status NAME [FORM]` | Prints one placeholder, such as `zones`, `iso` or `until`, in its `medium` or `compact` form when one is given; the status line runs it |
 | `time-revamped card` | Reads everything now and prints one row per figure |
 | `time-revamped menu` | Opens the world clock menu on the current client |
 | `time-revamped calendar` | Opens `cal` in a tmux popup that stays until a key is pressed |
@@ -177,7 +186,7 @@ Every option is also a command option with dashes, such as `--timezones 'Asia/To
 | `@time_revamped_date_format` | `YMD` | `YMD`, `MD`, `DM`, `MDY`, `DMY` or `hide` |
 | `@time_revamped_time_format` | `24H` | `24H`, `12H` or `hide`, for the local clock and every world clock |
 | `@time_revamped_timezones` | empty | timezone names separated by commas or spaces |
-| `@time_revamped_compact` | `0` | `1` for short city labels |
+| `@time_revamped_short_cities` | `0` | `1` for short city labels |
 | `@time_revamped_zone_labels` | empty | comma-separated labels matched to the zones by position |
 | `@time_revamped_zone_separator` | a space | text between world-clock entries |
 | `@time_revamped_weekend_override` | `1` | `0` keeps the time-of-day color and icon on weekends |
@@ -211,6 +220,9 @@ Every option is also a command option with dashes, such as `--timezones 'Asia/To
 | `@time_revamped_overlap_none` | `no overlap` | text when no hour is shared |
 | `@time_revamped_render` | `jobs` | `options` turns on render mode; any other value means `jobs` |
 | `@time_revamped_interval` | `minute` | render-mode cadence: `minute`, or a number of seconds. Anything else falls back to `status-interval`, then 5 seconds |
+| `@time_revamped_medium` | `datetime date clock zones local until elapsed dst` | placeholders a client between the two breakpoints shows, `all` or `off` |
+| `@time_revamped_compact` | `datetime date clock local` | placeholders a client below the lower breakpoint shows, `all` or `off` |
+| `@revamped_breakpoints` | `120 200` | the two widths in columns, shared by the family, that pick the full, medium and compact forms; `off` keeps the full form |
 | `@time_revamped_menu_key` | `M-t` | prefix key for the actions menu. `off` binds nothing |
 | `@time_revamped_calendar_key` | `off` | prefix key for the calendar popup |
 | `@time_revamped_copy_key` | `off` | prefix key that copies the ISO timestamp |
@@ -338,7 +350,7 @@ Every `date` call runs under the C locale. The clock change and overlap checks r
 <td width="50%" valign="top"><img src="screens/hide.png" alt="time-revamped: hide removes the date and the time of #{time_date} and #{time_clock}"><br><sub><code>hide</code> removes the date and the time of <code>#{time_date}</code> and <code>#{time_clock}</code>, from <code>features.tape</code></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screens/compact.png" alt="time-revamped: @time_revamped_compact prints short city labels"><br><sub><code>@time_revamped_compact</code> prints short city labels, from <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/compact.png" alt="time-revamped: @time_revamped_short_cities prints short city labels"><br><sub><code>@time_revamped_short_cities</code> prints short city labels, from <code>features.tape</code></sub></td>
 <td width="50%" valign="top"><img src="screens/labels.png" alt="time-revamped: @time_revamped_zone_labels and @time_revamped_zone_separator name and separate the clocks"><br><sub><code>@time_revamped_zone_labels</code> and <code>@time_revamped_zone_separator</code> name and separate the clocks, from <code>features.tape</code></sub></td>
 </tr>
 <tr>
@@ -442,7 +454,7 @@ The plugin is POSIX `sh`. CI runs every suite on each row below.
 
 | System | Status |
 | :------- | :------- |
-| macOS | Tahoe on Apple Silicon and Intel, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
+| macOS | Tahoe on Apple Silicon, with the tools it ships, Homebrew's GNU tools and Homebrew's uutils |
 | Linux | Ubuntu 26.04 on x86_64 and arm64, with GNU coreutils, uutils and BusyBox |
 
 ## Development

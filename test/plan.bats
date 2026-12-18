@@ -115,6 +115,7 @@ menu_line() {
 
 @test "plan - each placeholder becomes a job that prints it, and the metrics in use are recorded" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option menu_key off
@@ -133,6 +134,7 @@ menu_line() {
 
 @test "plan - every placeholder has its job" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option menu_key off
@@ -148,6 +150,7 @@ menu_line() {
 
 @test "plan - #{time} and #{time_date} are different placeholders" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option menu_key off
@@ -160,8 +163,79 @@ menu_line() {
   [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status date) #(${tool} status datetime)" ]]
 }
 
+@test "plan - a placeholder with short forms points each tier at its own form, and a tier that drops it draws nothing" {
+  # Arrange
+  local tool
+  tool=$(tool_path)
+  option menu_key off
+  var status-right '#{time_date} #{time_until} #{time_epoch}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #(${tool} status date) #{?#{e|>=:#{client_width},200},#(${tool} status until),#{?#{e|>=:#{client_width},120},#(${tool} status until medium),}} #{?#{e|>=:#{client_width},200},#(${tool} status epoch),#{?#{e|>=:#{client_width},120},,}}" ]]
+  [[ "${lines[1]}" == "set-option -gq @time_revamped_published date until epoch" ]]
+}
+
+@test "plan - the medium and compact settings and the shared breakpoints replace the defaults, and #{time} is the datetime" {
+  # Arrange
+  option menu_key off
+  option render options
+  option medium all
+  option compact datetime
+  var @revamped_breakpoints '80 100'
+  var status-right '#{time}#{time_clock}'
+
+  # Act
+  planned
+
+  # Assert
+  [[ "${lines[0]}" == "set-option -gq status-right #{?#{e|>=:#{client_width},100},#{E:@time_revamped_out_datetime},#{?#{e|>=:#{client_width},80},#{E:@time_revamped_out_datetime_medium},#{E:@time_revamped_out_datetime_compact}}}#{?#{e|>=:#{client_width},100},#{E:@time_revamped_out_clock},#{?#{e|>=:#{client_width},80},#{E:@time_revamped_out_clock_medium},}}" ]]
+}
+
+@test "plan - a form the status command does not know prints the full form" {
+  # Arrange
+  option timezones America/New_York
+
+  # Act
+  tool status zones sideways
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" == "#[fg=yellow]EDT 10:30#[default]" ]]
+}
+
+@test "plan - the status command prints the compact form it is asked for" {
+  # Arrange
+  option timezones America/New_York
+
+  # Act
+  tool status zones compact
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" == "NY 10" ]]
+}
+
+@test "plan - the daemon publishes the medium and compact forms beside the full one" {
+  # Arrange
+  option published "iso"
+  other_owner
+
+  # Act
+  tool daemon
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  holds out_iso "2026-10-16T14:30:00+00:00"
+  holds out_iso_medium "2026-10-16T14:30"
+  holds out_iso_compact "14:30"
+}
+
 @test "plan - a status line that ends in a semicolon keeps it, escaped, so tmux does not read it as a separator" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option menu_key off
@@ -176,6 +250,7 @@ menu_line() {
 
 @test "plan - in options mode each placeholder becomes a read of the option the daemon fills" {
   # Arrange
+  var @revamped_breakpoints off
   option menu_key off
   option render options
   var status-right '#{time_zones} | #{time}'
@@ -190,6 +265,7 @@ menu_line() {
 
 @test "plan - a render mode the plugin does not know means jobs" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option menu_key off
@@ -239,6 +315,7 @@ menu_line() {
 
 @test "plan - a setting given in the environment rides on the key and on every job" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{time_zones}'
 
   # Act
@@ -251,6 +328,7 @@ menu_line() {
 
 @test "plan - settings given in the environment ride in the order of the settings table, and an empty one rides too" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{time_zones}'
 
   # Act
@@ -263,6 +341,7 @@ menu_line() {
 
 @test "plan - a format given in the environment rides on the job with its percent signs doubled, since tmux reads the status line as a time format" {
   # Arrange
+  var @revamped_breakpoints off
   option menu_key off
   var status-right '#{time_zones}'
 
@@ -275,6 +354,7 @@ menu_line() {
 
 @test "plan - apply sends everything in one tmux call and clears a daemon's claim in jobs mode" {
   # Arrange
+  var @revamped_breakpoints off
   var status-right '#{time_clock}'
 
   # Act
@@ -290,6 +370,7 @@ menu_line() {
 
 @test "plan - when tmux refuses the batch each command is sent alone, and the bad one fails the run" {
   # Arrange
+  var @revamped_breakpoints off
   local tool
   tool=$(tool_path)
   option menu_key off
@@ -368,7 +449,7 @@ menu_line() {
   [[ "${status}" -eq 0 ]]
   holds out_elapsed ""
   holds out_date "2026-10-16"
-  run sent '^set-option -gq @time_revamped_out_elapsed  ; set-option -gq @time_revamped_out_date 2026-10-16'
+  run sent '^set-option -gq @time_revamped_out_elapsed  ; set-option -gq @time_revamped_out_elapsed_medium  ; set-option -gq @time_revamped_out_elapsed_compact  ; set-option -gq @time_revamped_out_date 2026-10-16'
   [[ "${output}" == "1" ]]
 }
 

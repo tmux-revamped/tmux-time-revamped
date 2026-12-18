@@ -10,7 +10,7 @@ mark_key	off
 date_format	YMD
 time_format	24H
 timezones
-compact	0
+short_cities	0
 zone_labels
 zone_separator	 
 weekend_override	1
@@ -50,9 +50,11 @@ dst_label	DST
 overlap_label	overlap
 overlap_none	no overlap
 render	jobs
-interval	minute'
-TIME_REVAMPED_NAMES='menu_key calendar_key copy_key mark_key date_format time_format timezones compact zone_labels zone_separator weekend_override local_label local_source geoip_endpoint geoip_interval morning_color day_color afternoon_color evening_color night_color weekend_color sunrise_icon morning_icon day_icon afternoon_icon sunset_icon evening_icon night_icon weekend_icon icon_position reset relative_day work_hours work_start work_end dim_style primary primary_style countdown_target countdown_label countdown_done dst_zone dst_horizon dst_label overlap_label overlap_none render interval'
-TIME_REVAMPED_CARRIED='date_format time_format timezones compact zone_labels zone_separator weekend_override local_label local_source geoip_endpoint geoip_interval morning_color day_color afternoon_color evening_color night_color weekend_color sunrise_icon morning_icon day_icon afternoon_icon sunset_icon evening_icon night_icon weekend_icon icon_position reset relative_day work_hours work_start work_end dim_style primary primary_style countdown_target countdown_label countdown_done dst_zone dst_horizon dst_label overlap_label overlap_none'
+interval	minute
+medium	datetime date clock zones local until elapsed dst
+compact	datetime date clock local'
+TIME_REVAMPED_NAMES='menu_key calendar_key copy_key mark_key date_format time_format timezones short_cities zone_labels zone_separator weekend_override local_label local_source geoip_endpoint geoip_interval morning_color day_color afternoon_color evening_color night_color weekend_color sunrise_icon morning_icon day_icon afternoon_icon sunset_icon evening_icon night_icon weekend_icon icon_position reset relative_day work_hours work_start work_end dim_style primary primary_style countdown_target countdown_label countdown_done dst_zone dst_horizon dst_label overlap_label overlap_none render interval medium compact'
+TIME_REVAMPED_CARRIED='date_format time_format timezones short_cities zone_labels zone_separator weekend_override local_label local_source geoip_endpoint geoip_interval morning_color day_color afternoon_color evening_color night_color weekend_color sunrise_icon morning_icon day_icon afternoon_icon sunset_icon evening_icon night_icon weekend_icon icon_position reset relative_day work_hours work_start work_end dim_style primary primary_style countdown_target countdown_label countdown_done dst_zone dst_horizon dst_label overlap_label overlap_none'
 TIME_REVAMPED_LIVE='mark_epoch geoip_city geoip_city_ts geoip_city_lock geoip_city_lock_ts published'
 TIME_REVAMPED_S_menu_key='M-t'
 TIME_REVAMPED_S_calendar_key='off'
@@ -61,7 +63,7 @@ TIME_REVAMPED_S_mark_key='off'
 TIME_REVAMPED_S_date_format='YMD'
 TIME_REVAMPED_S_time_format='24H'
 TIME_REVAMPED_S_timezones=''
-TIME_REVAMPED_S_compact='0'
+TIME_REVAMPED_S_short_cities='0'
 TIME_REVAMPED_S_zone_labels=''
 TIME_REVAMPED_S_zone_separator=' '
 TIME_REVAMPED_S_weekend_override='1'
@@ -101,6 +103,9 @@ TIME_REVAMPED_S_dst_label='DST'
 TIME_REVAMPED_S_overlap_label='overlap'
 TIME_REVAMPED_S_overlap_none='no overlap'
 TIME_REVAMPED_S_render='jobs'
+TIME_REVAMPED_S_medium='datetime date clock zones local until elapsed dst'
+TIME_REVAMPED_S_compact='datetime date clock local'
+TIME_REVAMPED_S_breakpoints=''
 TIME_REVAMPED_S_mark_epoch=''
 TIME_REVAMPED_S_geoip_city=''
 TIME_REVAMPED_S_geoip_city_ts=''
@@ -108,6 +113,9 @@ TIME_REVAMPED_S_geoip_city_lock=''
 TIME_REVAMPED_S_geoip_city_lock_ts=''
 TIME_REVAMPED_S_published=''
 TIME_REVAMPED_METRICS='datetime date clock zones local until elapsed epoch iso offset week doy dst overlap'
+TIME_REVAMPED_HOLDERS='time=datetime time_date=date time_clock=clock time_zones=zones time_local=local time_until=until time_elapsed=elapsed time_epoch=epoch time_iso=iso time_offset=offset time_week=week time_doy=doy time_dst=dst time_overlap=overlap'
+TIME_REVAMPED_SHORT='datetime clock zones local until elapsed iso dst overlap'
+TIME_REVAMPED_FORM=full
 TIME_REVAMPED_DEFAULT_MENU_KEY='M-t'
 TIME_REVAMPED_DEFAULT_INTERVAL=minute
 TIME_REVAMPED_DEFAULT_GEOIP=30
@@ -147,7 +155,7 @@ work_end	number
 dst_horizon	number
 geoip_interval	number
 primary	number
-compact	0 1
+short_cities	0 1
 weekend_override	0 1
 relative_day	0 1
 work_hours	0 1

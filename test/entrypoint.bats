@@ -26,6 +26,7 @@ everything() {
 
 @test "entrypoint - loading binds the menu on M-t and turns each placeholder into its job, which shows the clock" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   local keys
   setting timezones "America/New_York, Asia/Tokyo"
   tmux set-option -g status-right '#{time} #{time_zones} end'
@@ -40,6 +41,30 @@ everything() {
   run tmux show-option -gqv status-right
   [[ "${output}" == "#('${ROOT}/bin/time-revamped' status datetime) #('${ROOT}/bin/time-revamped' status zones) end" ]]
   wait_for host_shows "2026-10-16 14:30 EDT 10:30 JST 23:30 end"
+}
+
+host_walk() {
+  while [[ "$#" -ge 2 ]]; do
+    command tmux -S "${HOST}" resize-window -t host -x "$1"
+    wait_for host_shows "$2" && printf '%s|' "$1"
+    shift 2
+  done
+}
+
+@test "entrypoint - a client draws the full, medium and compact forms as its width crosses the breakpoints" {
+  # Arrange
+  setting timezones "America/New_York, Asia/Tokyo"
+  setting zone_labels "NYC, TKY"
+  setting medium "clock zones"
+  setting compact "clock zones"
+  tmux set-option -g status-right '[#{time_clock}][#{time_zones}]'
+  load_plugin
+
+  # Act
+  run host_walk 250 '[14:30][NYC 10:30 TKY 23:30]' 150 '[14:30][10:30 23:30]' 90 '[14:30][NYC 10 TKY 23]'
+
+  # Assert
+  [[ "${output}" == "250|150|90|" ]]
 }
 
 @test "entrypoint - loading twice changes nothing" {
@@ -59,6 +84,7 @@ everything() {
 
 @test "entrypoint - the date, the week, the day of the year, the offset and the ISO time reach the status line" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g status-right '#{time_date} W#{time_week} D#{time_doy} #{time_offset} #{time_iso} end'
 
   # Act
@@ -70,6 +96,7 @@ everything() {
 
 @test "entrypoint - the epoch, the countdown, the stopwatch, the daylight saving warning and the overlap reach the status line" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   setting countdown_target 2026-10-17
   setting countdown_label Launch
   setting mark_epoch $((EPOCH_OCT_16 - 4500))
@@ -86,6 +113,7 @@ everything() {
 
 @test "entrypoint - the local clock shows the city and the world clocks follow the options" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   setting local_label Home
   setting zone_labels NYC
   setting timezones "America/New_York"
@@ -100,6 +128,7 @@ everything() {
 
 @test "entrypoint - geoip fills the city in the background and a later draw shows it" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   setting local_source geoip
   stand_in curl 'printf "Lisbon\n"'
   tmux set-option -g status-right '#{time_local} end'
@@ -126,6 +155,7 @@ everything() {
 
 @test "entrypoint - a format with a percent sign in the environment reaches the status job whole" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-environment -g TIME_REVAMPED_ZONE_SEPARATOR ' %s '
   setting timezones "America/New_York, Asia/Tokyo"
   tmux set-option -g status-right '#{time_zones} end'
@@ -139,6 +169,7 @@ everything() {
 
 @test "entrypoint - a checkout whose path holds a space, a quote, a hash and a percent sign loads, shows the clock and takes its key" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   local copy="${BATS_TEST_TMPDIR}/it's #1 50% plug in"
   mkdir -p "${copy}"
   cp -R "${ROOT}/bin" "${ROOT}/lib" "${ROOT}/time-revamped.tmux" "${copy}/"
@@ -219,6 +250,7 @@ everything() {
     *) tmux set-option -g "@time_revamped_${loaded}" "${several}" ;;
     esac
   done <<<"${loaded_names}"
+  tmux set-option -g @revamped_breakpoints "${several}"
   tmux set-option -g @time_revamped_render options
   tmux set-option -g status-right '#{time_clock} end'
 
@@ -229,11 +261,12 @@ everything() {
   run cat "${BATS_TEST_TMPDIR}/apply.code" "${BATS_TEST_TMPDIR}/apply.out"
   [[ "${output}" == "0" ]]
   run tmux show-option -gqv status-right
-  [[ "${output}" == '#{E:@time_revamped_out_clock} end' ]]
+  [[ "${output}" == '#{?#{e|>=:#{client_width},200},#{E:@time_revamped_out_clock},#{?#{e|>=:#{client_width},120},,}} end' ]]
 }
 
 @test "entrypoint - a status line of several lines keeps them and has its placeholder replaced" {
   # Arrange
+  tmux set-option -g @revamped_breakpoints off
   tmux set-option -g @time_revamped_render options
   tmux set-option -g status-right $'a\n#{time_clock} \\n\nb'
 

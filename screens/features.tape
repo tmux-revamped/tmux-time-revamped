@@ -72,7 +72,7 @@ Hide
 Ctrl+B
 Type ":"
 Sleep 300ms
-Type@1ms "set -g @time_revamped_compact 1"
+Type@1ms "set -g @time_revamped_short_cities 1"
 Enter
 Show
 Sleep 2s
@@ -82,7 +82,7 @@ Hide
 Ctrl+B
 Type ":"
 Sleep 300ms
-Type@1ms "set -gu @time_revamped_compact"
+Type@1ms "set -gu @time_revamped_short_cities"
 Enter
 Show
 Hide

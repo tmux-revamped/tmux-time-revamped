@@ -127,7 +127,7 @@ set -g status-right '#{time} #{time_zones}'
 
 | 設定 | 效果 |
 | :-------- | :------- |
-| `@time_revamped_compact '1'` | 以簡短城市名代替時區縮寫：`America/New_York` 為 `NY`，`Asia/Tokyo` 為 `Tok` |
+| `@time_revamped_short_cities '1'` | 以簡短城市名代替時區縮寫：`America/New_York` 為 `NY`，`Asia/Tokyo` 為 `Tok` |
 | `@time_revamped_zone_labels 'NYC, LDN, TYO'` | 自訂標籤，按次序對應各時區 |
 | `@time_revamped_relative_day '1'` | 在處於另一個日期的時區旁顯示 `+1d` 或 `-1d` 標記 |
 | `@time_revamped_work_hours '1'` | 淡化處於 `@time_revamped_work_start` 至 `@time_revamped_work_end` 以外的時區 |
@@ -143,6 +143,15 @@ set -g status-right '#{time} #{time_zones}'
 
 `#{time_until}` 倒數至 `@time_revamped_countdown_target`，格式為 `YYYY-MM-DD` 或 `YYYY-MM-DD HH:MM`。目標過去後顯示 `@time_revamped_countdown_done`。`#{time_elapsed}` 由標記操作設定的標記開始計時。`#{time_dst}` 逐日檢查 `@time_revamped_dst_zone` 或本地時區在未來 `@time_revamped_dst_horizon` 天內的 UTC 偏移，並報告第一次變化。
 
+### 狀態列寬度
+
+較窄的用戶端先繪製較短的形式，再隱藏佔位符，所以擠迫的狀態列也能放得下，就像網頁適應手機、平板電腦和桌面電腦一樣。中等形式省去標籤；精簡形式把時鐘縮成時和分（例如 `14:05`），把世界時鐘縮成城市代碼和小時（例如 `NYC 09`），把倒數縮成最大的單位（例如 `3d`、`5h` 或 `12m`）。tmux 在繪製時為每個用戶端選擇形式，所以不會啟動任何程序。用戶端比共用選項 `@revamped_breakpoints`（預設 `120 200`）中較大的寬度窄時，只顯示 `@time_revamped_medium` 列出的佔位符；比較小的寬度窄時，只顯示 `@time_revamped_compact` 列出的佔位符。`all` 保留全部，`off` 一個也不保留，把 `@revamped_breakpoints` 設為 `off` 則在任何寬度下都顯示全部佔位符。`@time_revamped_short_cities` 已經用來把世界時鐘換成簡短城市名，所以層級列表取名為 `compact`。
+
+```tmux
+set -g @revamped_breakpoints '100 180'
+set -g @time_revamped_compact 'clock'
+```
+
 ### 渲染模式
 
 預設情況下每個佔位符都變成一個 `#()` 呼叫，tmux 每次重繪狀態列都會重新執行它。把 `@time_revamped_render` 設為 `options` 後，每個佔位符變成對選項的讀取，例如 `#{E:@time_revamped_out_local}`。每部伺服器上的一個背景進程預設會在每分鐘轉換後一秒繪製狀態列用到的所有時鐘，每分鐘一次，並以一次 tmux 呼叫寫入，因此所有時鐘同時轉變。
@@ -155,7 +164,7 @@ set -g @time_revamped_render 'options'
 | :-------- | :------------- |
 | `time-revamped apply` | 立即綁定按鍵並取代佔位符；入口腳本在 tmux 載入插件時執行它 |
 | `time-revamped list` | 列出 `apply` 會發送的每條指令，不作任何更改；`--json` 輸出一個物件 |
-| `time-revamped status NAME` | 輸出一個佔位符，例如 `zones`、`iso` 或 `until`；狀態列執行它 |
+| `time-revamped status NAME [FORM]` | 輸出一個佔位符，例如 `zones`、`iso` 或 `until`，給出 `medium` 或 `compact` 時輸出該形式；狀態列執行它 |
 | `time-revamped card` | 立即讀取所有數值，每個數值輸出一行 |
 | `time-revamped menu` | 在目前的客戶端開啟世界時鐘選單 |
 | `time-revamped calendar` | 在 tmux 彈出視窗中開啟 `cal`，直至按鍵才關閉 |
@@ -177,7 +186,7 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_date_format` | `YMD` | `YMD`、`MD`、`DM`、`MDY`、`DMY` 或 `hide` |
 | `@time_revamped_time_format` | `24H` | `24H`、`12H` 或 `hide`，適用於本地時鐘和所有世界時鐘 |
 | `@time_revamped_timezones` | 空 | 以逗號或空格分隔的時區名稱 |
-| `@time_revamped_compact` | `0` | 設為 `1` 使用簡短城市名 |
+| `@time_revamped_short_cities` | `0` | 設為 `1` 使用簡短城市名 |
 | `@time_revamped_zone_labels` | 空 | 以逗號分隔、按次序對應各時區的標籤 |
 | `@time_revamped_zone_separator` | 一個空格 | 世界時鐘各項之間的文字 |
 | `@time_revamped_weekend_override` | `1` | 設為 `0` 時週末也保留時段顏色和圖示 |
@@ -211,6 +220,9 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_overlap_none` | `no overlap` | 沒有共同時段時的文字 |
 | `@time_revamped_render` | `jobs` | `options` 開啟渲染模式；其他任何值都表示 `jobs` |
 | `@time_revamped_interval` | `minute` | 渲染模式的節奏：`minute` 或秒數。其他值依次退回 `status-interval`，再退回 5 秒 |
+| `@time_revamped_medium` | `datetime date clock zones local until elapsed dst` | 寬度在兩個斷點之間的用戶端顯示的佔位符，或 `all`、`off` |
+| `@time_revamped_compact` | `datetime date clock local` | 比較小的斷點更窄的用戶端顯示的佔位符，或 `all`、`off` |
+| `@revamped_breakpoints` | `120 200` | 選擇完整、中等和精簡形式的兩個寬度（欄數），整個系列共用；`off` 保持完整形式 |
 | `@time_revamped_menu_key` | `M-t` | 開啟操作選單的前綴鍵。`off` 表示不綁定 |
 | `@time_revamped_calendar_key` | `off` | 日曆彈出視窗的前綴鍵 |
 | `@time_revamped_copy_key` | `off` | 複製 ISO 時間戳記的前綴鍵 |
@@ -338,7 +350,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 <td width="50%" valign="top"><img src="screens/hide.png" alt="time-revamped: hide 去掉 #{time_date} 和 #{time_clock} 的日期和時間"><br><sub><code>hide</code> 去掉 <code>#{time_date}</code> 和 <code>#{time_clock}</code> 的日期和時間（<code>features.tape</code>）</sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screens/compact.png" alt="time-revamped: @time_revamped_compact 輸出簡短的城市標籤"><br><sub><code>@time_revamped_compact</code> 輸出簡短的城市標籤（<code>features.tape</code>）</sub></td>
+<td width="50%" valign="top"><img src="screens/compact.png" alt="time-revamped: @time_revamped_short_cities 輸出簡短的城市標籤"><br><sub><code>@time_revamped_short_cities</code> 輸出簡短的城市標籤（<code>features.tape</code>）</sub></td>
 <td width="50%" valign="top"><img src="screens/labels.png" alt="time-revamped: @time_revamped_zone_labels 和 @time_revamped_zone_separator 為時鐘命名並分隔"><br><sub><code>@time_revamped_zone_labels</code> 和 <code>@time_revamped_zone_separator</code> 為時鐘命名並分隔（<code>features.tape</code>）</sub></td>
 </tr>
 <tr>
@@ -442,7 +454,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 
 | 系統 | 狀態 |
 | :------- | :------- |
-| macOS | Apple Silicon 和 Intel 上的 Tahoe，使用系統內置工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
+| macOS | Apple Silicon 上的 Tahoe，使用系統內置工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
 | Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 開發

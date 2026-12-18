@@ -32,7 +32,7 @@ _time_revamped() {
     _time_revamped_reply -W "24H 12H hide" -- "${cur}" || :
     return
     ;;
-  --compact)
+  --short-cities)
     _time_revamped_reply -W "0 1" -- "${cur}" || :
     return
     ;;
@@ -60,13 +60,13 @@ _time_revamped() {
     _time_revamped_reply -W "jobs options" -- "${cur}" || :
     return
     ;;
-  --menu-key | --calendar-key | --copy-key | --mark-key | --timezones | --zone-labels | --zone-separator | --local-label | --geoip-endpoint | --geoip-interval | --morning-color | --day-color | --afternoon-color | --evening-color | --night-color | --weekend-color | --sunrise-icon | --morning-icon | --day-icon | --afternoon-icon | --sunset-icon | --evening-icon | --night-icon | --weekend-icon | --reset | --work-start | --work-end | --dim-style | --primary | --primary-style | --countdown-target | --countdown-label | --countdown-done | --dst-zone | --dst-horizon | --dst-label | --overlap-label | --overlap-none | --interval)
+  --menu-key | --calendar-key | --copy-key | --mark-key | --timezones | --zone-labels | --zone-separator | --local-label | --geoip-endpoint | --geoip-interval | --morning-color | --day-color | --afternoon-color | --evening-color | --night-color | --weekend-color | --sunrise-icon | --morning-icon | --day-icon | --afternoon-icon | --sunset-icon | --evening-icon | --night-icon | --weekend-icon | --reset | --work-start | --work-end | --dim-style | --primary | --primary-style | --countdown-target | --countdown-label | --countdown-done | --dst-zone | --dst-horizon | --dst-label | --overlap-label | --overlap-none | --interval | --medium | --compact)
     return
     ;;
   *) ;;
   esac
 
-  _time_revamped_reply -W "apply list status card menu calendar copy mark toggle-format daemon doctor version help --json --theme --menu-key --calendar-key --copy-key --mark-key --date-format --time-format --timezones --compact --zone-labels --zone-separator --weekend-override --local-label --local-source --geoip-endpoint --geoip-interval --morning-color --day-color --afternoon-color --evening-color --night-color --weekend-color --sunrise-icon --morning-icon --day-icon --afternoon-icon --sunset-icon --evening-icon --night-icon --weekend-icon --icon-position --reset --relative-day --work-hours --work-start --work-end --dim-style --primary --primary-style --countdown-target --countdown-label --countdown-done --dst-zone --dst-horizon --dst-label --overlap-label --overlap-none --render --interval" -- "${cur}" || :
+  _time_revamped_reply -W "apply list status card menu calendar copy mark toggle-format daemon doctor version help --json --theme --menu-key --calendar-key --copy-key --mark-key --date-format --time-format --timezones --short-cities --zone-labels --zone-separator --weekend-override --local-label --local-source --geoip-endpoint --geoip-interval --morning-color --day-color --afternoon-color --evening-color --night-color --weekend-color --sunrise-icon --morning-icon --day-icon --afternoon-icon --sunset-icon --evening-icon --night-icon --weekend-icon --icon-position --reset --relative-day --work-hours --work-start --work-end --dim-style --primary --primary-style --countdown-target --countdown-label --countdown-done --dst-zone --dst-horizon --dst-label --overlap-label --overlap-none --render --interval --medium --compact" -- "${cur}" || :
 }
 
 complete -F _time_revamped time-revamped
