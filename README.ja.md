@@ -141,7 +141,7 @@ set -g status-right '#{time} #{time_zones}'
 
 ### カウントダウン、ストップウォッチ、夏時間
 
-`#{time_until}`は、`YYYY-MM-DD`か`YYYY-MM-DD HH:MM`の形式で書いた`@time_revamped_countdown_target`までを数えます。目標を過ぎると`@time_revamped_countdown_done`を表示します。`#{time_elapsed}`は、マーク操作で設定したマークからの時間を数えます。`#{time_dst}`は、`@time_revamped_dst_zone`かローカルゾーンのUTCオフセットを`@time_revamped_dst_horizon`日先まで1日ずつ調べ、最初の変化を報告します。
+`#{time_until}`は、`YYYY-MM-DD`か`YYYY-MM-DD HH:MM`の形式で書いた`@time_revamped_countdown_target`までを数えます。目標を過ぎると`@time_revamped_countdown_done`を表示します。`@time_revamped_notify`を`1`にすると、タイトル "Countdown done" のデスクトップ通知も1回送ります。`@time_revamped_countdown_label`があればその名前を含め、次の通知は目標が変わったあとだけです。通知にはステータスラインに`#{time_until}`が必要です。使われているプレースホルダーだけがカウントダウンを評価するからです。`#{time_elapsed}`は、マーク操作で設定したマークからの時間を数えます。`#{time_dst}`は、`@time_revamped_dst_zone`かローカルゾーンのUTCオフセットを`@time_revamped_dst_horizon`日先まで1日ずつ調べ、最初の変化を報告します。
 
 ### ステータスの幅
 
@@ -213,6 +213,7 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_countdown_target` | 空 | `#{time_until}`の目標日時 |
 | `@time_revamped_countdown_label` | 空 | カウントダウンの前に付ける文字列。`off` で何も表示しません |
 | `@time_revamped_countdown_done` | `now` | 目標を過ぎた後の文字列 |
+| `@time_revamped_notify` | `0` | `1`でカウントダウンが目標に達したときにデスクトップ通知を送ります。目標ごとに1回です |
 | `@time_revamped_dst_zone` | 空 | `#{time_dst}`が監視するゾーン。空ならローカル |
 | `@time_revamped_dst_horizon` | `14` | 時刻の切り替えを探す日数 |
 | `@time_revamped_dst_label` | `DST` | 日数の前に付ける文字列。`off` で何も表示しません |
@@ -292,6 +293,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 | オプション | 保持する内容 |
 | :------- | :------ |
 | `@time_revamped_mark_epoch` | 最後のストップウォッチのマークのUNIX時間 |
+| `@time_revamped_notified` | 最後に通知したカウントダウンの目標 |
 | `@time_revamped_published` | ステータスラインで使うプレースホルダー。レンダーモードがそれだけを公開するよう、読み込み時に記録します |
 | `@time_revamped_out_<name>` | レンダーモードで描画した各値 |
 | `@time_revamped_ticker_pid` | レンダーモードを担当するプロセス。再読み込みで新しいプロセスに引き継がれ、古いプロセスは終了します |

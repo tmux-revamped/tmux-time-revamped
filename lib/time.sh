@@ -9,6 +9,8 @@ TIME_REVAMPED_TIME_LOADED=1
 . "${REVAMPED_LIB}/platform.sh"
 # shellcheck source=SCRIPTDIR/../lib/command.sh
 . "${REVAMPED_LIB}/command.sh"
+# shellcheck source=SCRIPTDIR/../lib/notify.sh
+. "${REVAMPED_LIB}/notify.sh"
 # shellcheck source=SCRIPTDIR/../lib/cache.sh
 . "${REVAMPED_LIB}/cache.sh"
 # shellcheck source=SCRIPTDIR/../lib/publish.sh
@@ -472,6 +474,18 @@ time_revamped_duration() {
   [ "${TIME_REVAMPED_FORM}" != compact ] || TIME_REVAMPED_OUT="${TIME_REVAMPED_OUT%% *}"
 }
 
+time_revamped_alert() {
+  [ "${TIME_REVAMPED_S_notify}" = 1 ] || return 0
+  [ "${TIME_REVAMPED_S_notified}" != "${TIME_REVAMPED_S_countdown_target}" ] || return 0
+  TIME_REVAMPED_S_notified="${TIME_REVAMPED_S_countdown_target}"
+  tmux set-option -gq @time_revamped_notified "${TIME_REVAMPED_S_notified}" 2>/dev/null || return
+  if [ -n "${TIME_REVAMPED_S_countdown_label}" ] && [ "${TIME_REVAMPED_S_countdown_label}" != off ]; then
+    revamped_notify_send "Countdown done" "${TIME_REVAMPED_S_countdown_label} has reached its target."
+  else
+    revamped_notify_send "Countdown done" "The countdown has reached its target."
+  fi
+}
+
 time_revamped_value_until() {
   TIME_REVAMPED_OUT=""
   [ -n "${TIME_REVAMPED_S_countdown_target}" ] || return 0
@@ -485,6 +499,7 @@ time_revamped_value_until() {
   time_revamped_value_until_left=$((time_revamped_value_until_target - TIME_REVAMPED_EPOCH))
   if [ "${time_revamped_value_until_left}" -le 0 ]; then
     TIME_REVAMPED_OUT="${TIME_REVAMPED_S_countdown_done}"
+    time_revamped_alert
   else
     time_revamped_duration "${time_revamped_value_until_left}"
   fi

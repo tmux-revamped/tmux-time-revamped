@@ -141,7 +141,7 @@ Each world clock carries its own color: morning, day, afternoon, evening, night,
 
 ### Countdown, stopwatch and DST
 
-`#{time_until}` counts down to `@time_revamped_countdown_target`, written as `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`. Once the target passes it shows `@time_revamped_countdown_done`. `#{time_elapsed}` counts from the mark that the mark action sets. `#{time_dst}` checks the UTC offset of `@time_revamped_dst_zone`, or the local zone, once per day ahead for `@time_revamped_dst_horizon` days and reports the first change.
+`#{time_until}` counts down to `@time_revamped_countdown_target`, written as `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`. Once the target passes it shows `@time_revamped_countdown_done`. `@time_revamped_notify` set to `1` also sends one desktop notification titled "Countdown done", naming `@time_revamped_countdown_label` when it is set, and the next only after the target changed. Notifications need `#{time_until}` in the status line, because only a placeholder in use evaluates the countdown. `#{time_elapsed}` counts from the mark that the mark action sets. `#{time_dst}` checks the UTC offset of `@time_revamped_dst_zone`, or the local zone, once per day ahead for `@time_revamped_dst_horizon` days and reports the first change.
 
 ### Status width
 
@@ -213,6 +213,7 @@ Every option is also a command option with dashes, such as `--timezones 'Asia/To
 | `@time_revamped_countdown_target` | empty | target for `#{time_until}` |
 | `@time_revamped_countdown_label` | empty | text before the countdown; `off` prints none |
 | `@time_revamped_countdown_done` | `now` | text once the target has passed |
+| `@time_revamped_notify` | `0` | `1` sends one desktop notification when the countdown reaches its target, once per target |
 | `@time_revamped_dst_zone` | empty | zone watched by `#{time_dst}`. Empty means local |
 | `@time_revamped_dst_horizon` | `14` | days ahead to look for a clock change |
 | `@time_revamped_dst_label` | `DST` | text before the day count; `off` prints none |
@@ -292,6 +293,7 @@ The plugin manages these options itself. Do not set them.
 | Option | Holds |
 | :------- | :------ |
 | `@time_revamped_mark_epoch` | unix time of the last stopwatch mark |
+| `@time_revamped_notified` | the countdown target that was notified last |
 | `@time_revamped_published` | the placeholders the status line uses, recorded at load so render mode publishes only those |
 | `@time_revamped_out_<name>` | each rendered value in render mode |
 | `@time_revamped_ticker_pid` | the process that owns render mode. A reload hands ownership to a new process and the old one exits |

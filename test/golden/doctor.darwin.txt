@@ -12,6 +12,7 @@ pbcopy             ok       <path>, copies a timestamp to the system clipboard
 curl               ok       <path>, asks geoip for the place label
 zoneinfo           ok       <path>, holds the zone names
 timezones          ok       1 configured, every one is in <path>
+notifier           ok       osascript
 settings           ok       every option holds a value it knows
 keys               ok       every key it binds is free or its own
 gum                ok       <path>

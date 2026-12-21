@@ -116,6 +116,8 @@ countdown, dst and overlap:
   --countdown-target WHEN     YYYY-MM-DD or YYYY-MM-DD HH:MM
   --countdown-label TEXT      the text before the countdown
   --countdown-done TEXT       the text once the target has passed
+  --notify 0|1                1 sends a desktop notification once when
+                              the countdown reaches its target
   --dst-zone ZONE             the zone dst watches, default the local one
   --dst-horizon DAYS          how many days ahead dst looks
   --dst-label TEXT            the text before the day count
@@ -177,6 +179,8 @@ tmux options:
   @time_revamped_countdown_target  target of #{time_until} (default none)
   @time_revamped_countdown_label   text before it (default none)
   @time_revamped_countdown_done    text once it passed (default now)
+  @time_revamped_notify            1 notifies once when the countdown
+                                   reaches its target (default 0)
   @time_revamped_dst_zone          zone dst watches (default local)
   @time_revamped_dst_horizon       days ahead (default 14)
   @time_revamped_dst_label         text before the day count (default DST)
@@ -206,7 +210,9 @@ notes:
   reads a tmux option that a background process fills on every tick, by
   default one second after the minute changes, so a status refresh starts
   no process.
-  The stopwatch mark is kept in @time_revamped_mark_epoch.
+  The stopwatch mark is kept in @time_revamped_mark_epoch. --notify 1
+  needs time_until in the status line, and the target it notified is kept
+  in @time_revamped_notified.
   A client narrower than the higher breakpoint shows only the placeholders
   --medium names, and one narrower than the lower breakpoint only those
   --compact names; all keeps every one, off none, and
@@ -308,6 +314,7 @@ time_revamped_doctor() {
   time_revamped_doctor_source curl "asks geoip for the place label" "without it geoip is off and the local label comes from the timezone"
   time_revamped_doctor_zoneinfo
   time_revamped_doctor_zones || return
+  revamped_doctor_notifier
   time_revamped_doctor_settings || return
   time_revamped_doctor_keys
   revamped_doctor_gum || return

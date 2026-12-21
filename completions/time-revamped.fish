@@ -57,6 +57,7 @@ complete -c time-revamped -l primary-style -x -d 'style of the primary zone, or 
 complete -c time-revamped -l countdown-target -x -d 'target of the countdown, YYYY-MM-DD or YYYY-MM-DD HH:MM'
 complete -c time-revamped -l countdown-label -x -d 'text before the countdown'
 complete -c time-revamped -l countdown-done -x -d 'text once the target has passed'
+complete -c time-revamped -l notify -x -a '0 1' -d '1 notifies once when the countdown reaches its target'
 complete -c time-revamped -l dst-zone -x -d 'zone the clock change warning watches'
 complete -c time-revamped -l dst-horizon -x -d 'days ahead the warning looks'
 complete -c time-revamped -l dst-label -x -d 'text before the day count'

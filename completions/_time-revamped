@@ -64,6 +64,7 @@ _time_revamped() {
     '--countdown-target[target of the countdown, YYYY-MM-DD or YYYY-MM-DD HH:MM]:value:' \
     '--countdown-label[text before the countdown]:value:' \
     '--countdown-done[text once the target has passed]:value:' \
+    '--notify[1 notifies once when the countdown reaches its target]:value:(0 1)' \
     '--dst-zone[zone the clock change warning watches]:value:' \
     '--dst-horizon[days ahead the warning looks]:value:' \
     '--dst-label[text before the day count]:value:' \

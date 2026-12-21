@@ -141,7 +141,7 @@ set -g status-right '#{time} #{time_zones}'
 
 ### 倒计时、秒表与夏令时
 
-`#{time_until}` 倒数到 `@time_revamped_countdown_target`，格式为 `YYYY-MM-DD` 或 `YYYY-MM-DD HH:MM`。目标过去后显示 `@time_revamped_countdown_done`。`#{time_elapsed}` 从标记操作设置的标记开始计时。`#{time_dst}` 逐日检查 `@time_revamped_dst_zone` 或本地时区在未来 `@time_revamped_dst_horizon` 天内的 UTC 偏移，并报告第一次变化。
+`#{time_until}` 倒数到 `@time_revamped_countdown_target`，格式为 `YYYY-MM-DD` 或 `YYYY-MM-DD HH:MM`。目标过去后显示 `@time_revamped_countdown_done`。把 `@time_revamped_notify` 设为 `1`，还会发送一次标题为 "Countdown done" 的桌面通知，设置了 `@time_revamped_countdown_label` 时通知里会写出它，下一次要等目标改变之后。通知需要状态栏里有 `#{time_until}`，因为只有被使用的占位符才会计算倒数。`#{time_elapsed}` 从标记操作设置的标记开始计时。`#{time_dst}` 逐日检查 `@time_revamped_dst_zone` 或本地时区在未来 `@time_revamped_dst_horizon` 天内的 UTC 偏移，并报告第一次变化。
 
 ### 状态栏宽度
 
@@ -213,6 +213,7 @@ set -g @time_revamped_render 'options'
 | `@time_revamped_countdown_target` | 空 | `#{time_until}` 的目标时间 |
 | `@time_revamped_countdown_label` | 空 | 倒计时前的文本；设为 `off` 则不显示 |
 | `@time_revamped_countdown_done` | `now` | 目标过去后显示的文本 |
+| `@time_revamped_notify` | `0` | `1` 在倒数到达目标时发送桌面通知，每个目标一次 |
 | `@time_revamped_dst_zone` | 空 | `#{time_dst}` 监视的时区。空表示本地时区 |
 | `@time_revamped_dst_horizon` | `14` | 向前查找时钟调整的天数 |
 | `@time_revamped_dst_label` | `DST` | 天数前的文本；设为 `off` 则不显示 |
@@ -292,6 +293,7 @@ set -g @time_revamped_weekend_color '#[fg=#586e75]'
 | 选项 | 保存内容 |
 | :------- | :------ |
 | `@time_revamped_mark_epoch` | 最后一次秒表标记的 Unix 时间 |
+| `@time_revamped_notified` | 最后一次已通知的倒数目标 |
 | `@time_revamped_published` | 状态栏用到的占位符，在加载时记录，使渲染模式只发布这些 |
 | `@time_revamped_out_<name>` | 渲染模式下渲染出的每个值 |
 | `@time_revamped_ticker_pid` | 负责渲染模式的进程。重新加载会把所有权交给新进程，旧进程随即退出 |

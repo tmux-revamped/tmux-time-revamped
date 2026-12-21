@@ -446,6 +446,19 @@ zoneinfo() {
   [[ "${output}" =~ curl\ +warn\ +without\ it\ geoip\ is\ off ]]
 }
 
+@test "doctor - names the notifier" {
+  # Arrange
+  linux
+  quiet notify-send ':'
+
+  # Act
+  tool doctor
+
+  # Assert
+  [[ "${status}" -eq 0 ]]
+  [[ "${output}" =~ notifier\ +ok\ +notify-send ]]
+}
+
 @test "doctor - names the clipboard tool it found" {
   # Arrange
   quiet wl-copy ':'

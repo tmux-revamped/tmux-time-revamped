@@ -52,10 +52,11 @@ overlap_none	no overlap
 render	jobs
 interval	minute
 medium	datetime date clock zones local until elapsed dst
-compact	datetime date clock local'
-TIME_REVAMPED_NAMES='menu_key calendar_key copy_key mark_key date_format time_format timezones short_cities zone_labels zone_separator weekend_override local_label local_source geoip_endpoint geoip_interval morning_color day_color afternoon_color evening_color night_color weekend_color sunrise_icon morning_icon day_icon afternoon_icon sunset_icon evening_icon night_icon weekend_icon icon_position reset relative_day work_hours work_start work_end dim_style primary primary_style countdown_target countdown_label countdown_done dst_zone dst_horizon dst_label overlap_label overlap_none render interval medium compact'
-TIME_REVAMPED_CARRIED='date_format time_format timezones short_cities zone_labels zone_separator weekend_override local_label local_source geoip_endpoint geoip_interval morning_color day_color afternoon_color evening_color night_color weekend_color sunrise_icon morning_icon day_icon afternoon_icon sunset_icon evening_icon night_icon weekend_icon icon_position reset relative_day work_hours work_start work_end dim_style primary primary_style countdown_target countdown_label countdown_done dst_zone dst_horizon dst_label overlap_label overlap_none'
-TIME_REVAMPED_LIVE='mark_epoch geoip_city geoip_city_ts geoip_city_lock geoip_city_lock_ts published'
+compact	datetime date clock local
+notify	0'
+TIME_REVAMPED_NAMES='menu_key calendar_key copy_key mark_key date_format time_format timezones short_cities zone_labels zone_separator weekend_override local_label local_source geoip_endpoint geoip_interval morning_color day_color afternoon_color evening_color night_color weekend_color sunrise_icon morning_icon day_icon afternoon_icon sunset_icon evening_icon night_icon weekend_icon icon_position reset relative_day work_hours work_start work_end dim_style primary primary_style countdown_target countdown_label countdown_done dst_zone dst_horizon dst_label overlap_label overlap_none render interval medium compact notify'
+TIME_REVAMPED_CARRIED='date_format time_format timezones short_cities zone_labels zone_separator weekend_override local_label local_source geoip_endpoint geoip_interval morning_color day_color afternoon_color evening_color night_color weekend_color sunrise_icon morning_icon day_icon afternoon_icon sunset_icon evening_icon night_icon weekend_icon icon_position reset relative_day work_hours work_start work_end dim_style primary primary_style countdown_target countdown_label countdown_done dst_zone dst_horizon dst_label overlap_label overlap_none notify'
+TIME_REVAMPED_LIVE='mark_epoch geoip_city geoip_city_ts geoip_city_lock geoip_city_lock_ts notified published'
 TIME_REVAMPED_S_menu_key='M-t'
 TIME_REVAMPED_S_calendar_key='off'
 TIME_REVAMPED_S_copy_key='off'
@@ -105,8 +106,10 @@ TIME_REVAMPED_S_overlap_none='no overlap'
 TIME_REVAMPED_S_render='jobs'
 TIME_REVAMPED_S_medium='datetime date clock zones local until elapsed dst'
 TIME_REVAMPED_S_compact='datetime date clock local'
+TIME_REVAMPED_S_notify='0'
 TIME_REVAMPED_S_breakpoints=''
 TIME_REVAMPED_S_mark_epoch=''
+TIME_REVAMPED_S_notified=''
 TIME_REVAMPED_S_geoip_city=''
 TIME_REVAMPED_S_geoip_city_ts=''
 TIME_REVAMPED_S_geoip_city_lock=''
@@ -163,4 +166,5 @@ date_format	YMD MD DM MDY DMY hide
 time_format	24H 12H hide
 icon_position	middle before
 local_source	timezone geoip
-render	jobs options'
+render	jobs options
+notify	0 1'

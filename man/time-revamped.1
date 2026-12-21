@@ -261,6 +261,9 @@ Text before the countdown. The default is none.
 .B @time_revamped_countdown_done
 Text once the target has passed. The default is now.
 .TP
+.B @time_revamped_notify
+1 sends one desktop notification, titled Countdown done, when the countdown reaches its target, once per target and again only after the target changes. It needs #{time_until} in the status line. The default is 0.
+.TP
 .B @time_revamped_dst_zone
 Zone the clock change warning watches. The default is the local zone.
 .TP
@@ -295,6 +298,9 @@ The plugin keeps these tmux options itself.
 .TP
 .B @time_revamped_mark_epoch
 The unix time of the last stopwatch mark.
+.TP
+.B @time_revamped_notified
+The countdown target that was notified last.
 .TP
 .B @time_revamped_published
 The placeholders the status line uses, recorded by apply.
