@@ -1,5 +1,27 @@
 # Changelog
 
+## [5.0.0](https://github.com/tmux-revamped/tmux-time-revamped/compare/v4.0.1...v5.0.0) (2026-12-28)
+
+* feat!: shorten and hide clocks on narrow clients ([a0bf369](https://github.com/tmux-revamped/tmux-time-revamped/commit/a0bf3691dc040e08f463e8153f0e248e883e5111))
+
+### Bug Fixes
+
+* **ci:** keep node_modules out of coverage gate ([dd8a63f](https://github.com/tmux-revamped/tmux-time-revamped/commit/dd8a63fecc51d2b32541fa5767f2577c19ab45f2))
+* offer no file after a fish option's value ([a051871](https://github.com/tmux-revamped/tmux-time-revamped/commit/a0518715a3b2e488c437c2087b96bdcfc771280d))
+
+### Features
+
+* notify when the countdown reaches its target ([c49603b](https://github.com/tmux-revamped/tmux-time-revamped/commit/c49603bd9c4f54dc65cc97ef8b624952aa9bf685))
+
+### BREAKING CHANGES
+
+* @time_revamped_compact, --compact and
+TIME_REVAMPED_COMPACT now name the placeholders a narrow client keeps.
+The 0/1 switch for short city labels they used to set is
+@time_revamped_short_cities, --short-cities and
+TIME_REVAMPED_SHORT_CITIES, with the same values; a configuration that
+sets @time_revamped_compact to 1 must rename it.
+
 ## [4.0.1](https://github.com/tmux-revamped/tmux-time-revamped/compare/v4.0.0...v4.0.1) (2026-12-01)
 
 ### Bug Fixes
